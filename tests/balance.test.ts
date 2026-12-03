@@ -35,3 +35,12 @@ describe('balance: layout matters', () => {
     expect(planned.population).toBeGreaterThan(starter.population);
   });
 });
+
+describe('balance: failure modes', () => {
+  it('sprawl goes broke and loses the mandate', () => {
+    const timeline = runTimeline(SCENARIOS.sprawl(1), 120);
+    const end = timeline.at(-1)!;
+    expect(end.gameOver).toBe(true);
+    expect(end.events).toContainEqual(expect.objectContaining({ type: 'gameOver', reason: 'debt' }));
+  });
+});
