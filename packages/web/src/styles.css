@@ -281,3 +281,33 @@ body,
   background: #8fd16a;
   transition: width 0.4s ease;
 }
+
+.overlays {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  user-select: none;
+}
+
+.overlays .btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #9a978f;
+  padding: 0 8px;
+}
+
+.legend-scale {
+  width: 64px;
+  height: 8px;
+  border-radius: 4px;
+}
