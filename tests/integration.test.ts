@@ -3,7 +3,7 @@ import { advance } from '../src/advance';
 import { buildRoad, paintZone } from '../src/actions/build';
 import { createCity } from '../src/state';
 import type { ActionResult, CityState, Zone } from '../src/types';
-import { ORIGIN } from './helpers';
+import { ENTRY } from './helpers';
 
 const unwrap = (r: ActionResult): CityState => {
   if (!r.ok) throw new Error(r.reason);
@@ -14,10 +14,10 @@ const unwrap = (r: ActionResult): CityState => {
 function starterTown(seed: number): CityState {
   let city = createCity(seed);
   for (let i = 0; i < 8; i++) {
-    city = unwrap(buildRoad(city, ORIGIN + i, ORIGIN + 3));
+    if (i > 0) city = unwrap(buildRoad(city, ENTRY.x + i, ENTRY.y));
     const below: Zone = i < 5 ? 'I' : 'C';
-    city = unwrap(paintZone(city, ORIGIN + i, ORIGIN + 2, 'R'));
-    city = unwrap(paintZone(city, ORIGIN + i, ORIGIN + 4, below));
+    city = unwrap(paintZone(city, ENTRY.x + i, ENTRY.y - 1, 'R'));
+    city = unwrap(paintZone(city, ENTRY.x + i, ENTRY.y + 1, below));
   }
   return city;
 }
