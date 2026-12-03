@@ -29,14 +29,18 @@ export function ToolIcon({ tool }: { tool: Tool }) {
   }
   const [top, left, right] = FACE[tool];
   const h = HEIGHT[tool];
-  const y = 14 + h / 2;
+  const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join(' ');
+  const T: [number, number] = [14, 13 - h / 2];
+  const R: [number, number] = [24, 18 - h / 2];
+  const B: [number, number] = [14, 23 - h / 2];
+  const L: [number, number] = [4, 18 - h / 2];
+  const up = ([x, y]: [number, number]): [number, number] => [x, y - h];
   return (
     <svg className="tool-icon" viewBox="0 0 28 28" aria-hidden="true">
-      <path d={`M4 ${y - 5} L14 ${y} L14 ${y + 5} L4 ${y} Z`} transform={`translate(0 ${-h})`} fill={left} />
-      <path d={`M4 ${y - 5} L4 ${y - 5 + h} L14 ${y + h} L14 ${y} Z`} fill={left} transform={`translate(0 ${-h})`} />
-      <path d={`M14 ${y} L24 ${y - 5} L24 ${y - 5 + h} L14 ${y + h} Z`} fill={right} transform={`translate(0 ${-h})`} />
-      <path d={`M4 ${y - 5} L14 ${y - 10} L24 ${y - 5} L14 ${y} Z`} fill={top} transform={`translate(0 ${-h})`} />
-      {tool === 'road' && <path d="M8 11.5 L20 17.5" stroke="#e8d9a8" strokeWidth="1" strokeDasharray="2 2" />}
+      <polygon points={pts([L, B, up(B), up(L)])} fill={left} />
+      <polygon points={pts([B, R, up(R), up(B)])} fill={right} />
+      <polygon points={pts([up(T), up(R), up(B), up(L)])} fill={top} />
+      {tool === 'road' && <line x1="9" y1="15.5" x2="19" y2="20.5" stroke="#e8d9a8" strokeWidth="1" strokeDasharray="2 2" />}
     </svg>
   );
 }
