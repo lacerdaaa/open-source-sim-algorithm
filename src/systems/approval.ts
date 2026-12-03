@@ -1,4 +1,5 @@
 import {
+  APPROVAL_NEUTRAL_CONDITION,
   APPROVAL_PER_CONDITION_POINT,
   APPROVAL_PER_TAX_POINT,
   APPROVAL_POLLUTION_WEIGHT,
@@ -50,7 +51,7 @@ export function targetApproval(state: CityState): number {
   const target =
     BASE_APPROVAL -
     averageTaxPoints * APPROVAL_PER_TAX_POINT +
-    (condition === null ? 0 : (condition - 50) * APPROVAL_PER_CONDITION_POINT) -
+    (condition === null ? 0 : (condition - APPROVAL_NEUTRAL_CONDITION) * APPROVAL_PER_CONDITION_POINT) -
     unemploymentRate(state) * APPROVAL_UNEMPLOYMENT_WEIGHT -
     pollutionExposure(state) * APPROVAL_POLLUTION_WEIGHT;
 
