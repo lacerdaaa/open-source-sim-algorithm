@@ -337,3 +337,63 @@ That puts the break-even point at **50% funding**. Above it, things recover. Bel
 | Building = 0% | 💥 Collapse: density drops to 0 and a `collapse` event fires |
 
 The highway entry never decays: it's maintained by the "state government".
+
+### 9. Budget
+
+```
+income   = Σ(home tiles) density × 10 × 15 × (0.5 + LV/100) × tax.R
+         + commerceJobs × 12 × tax.C
+         + industryJobs × 12 × tax.I
+
+expenses = roads     × 3 × budget.roads
+         + buildings × 1 × budget.buildings
+         + population × 0.4 × (1 + population / 2000)     // administration
+         + debt × 1%                                      // interest
+```
+
+- **Residents on valuable land pay more.** A home with land value 90 yields 2.8× as much as one with land value 0. Good urban planning pays for itself.
+- **Administration is superlinear.** Each resident costs a bit more in a bigger city. That keeps money from piling up endlessly as the city grows.
+- **Automatic loans.** If cash goes negative, the gap becomes debt instead of a hard stop. Afterwards, 50% of every monthly surplus goes to repaying it.
+- **Debt limit** = `5 000 + 20 × population`. A bigger city is allowed to borrow more.
+
+### 10. Approval
+
+Approval doesn't jump. It **drifts** toward a target using exponential smoothing:
+
+```
+target = 60
+       − 5   × (average tax % − 7)
+       + 0.5 × (average infrastructure condition − 75)
+       − 40  × unemployment rate
+       − 0.4 × residents' average pollution exposure
+
+approval += (target − approval) × 0.2
+```
+
+With a smoothing factor of 0.2, approval covers about 90% of the distance to its target in roughly 10 months. Players feel the trend and have time to react; one bad month doesn't end the game.
+
+Pollution exposure is weighted by where people actually live: smog over an empty field doesn't hurt approval, but smog over a dense neighborhood does.
+
+### 11. Goals & expansion
+
+| Goal | Population | Land permits |
+| --- | --- | --- |
+| hamlet | 50 | +1 |
+| village | 200 | +1 |
+| town | 600 | +2 |
+| city | 1 500 | +2 |
+| metropolis | 4 000 | +3 |
+
+To buy a chunk you need **all three**: a permit, a chunk adjacent to land you already own, and the cash. The cost doubles with each purchase. This gates expansion on both progress and money.
+
+### 12. Defeat
+
+Two independent counters track consecutive bad months:
+
+```
+over debt limit  → monthsOverDebtLimit++   (reset to 0 on a good month)
+approval < 20%   → monthsLowApproval++
+
+month 3 → ⚠️ warning event (stops a multi-month advance)
+month 6 → 🏛️ impeached: gameOver
+```
