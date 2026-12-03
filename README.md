@@ -263,3 +263,77 @@ demand.I = 0.4 − 0.6 × jobBalance      − taxPenalty(tax.I)
 - Too many residents and not enough jobs make industry demand rise and residential demand fall.
 - Shops follow people.
 - Every point of tax above 7% pushes demand down. At 20%, nobody wants to move in.
+
+### 6. Desirability & density caps
+
+Demand says *how much* the city wants a sector. **Desirability** (0–1) says *where* that growth should happen, and each sector has its own taste:
+
+| Sector | Formula | Personality |
+| --- | --- | --- |
+| 🏠 R | `LV/100 × (1 − 0.5 × pollution/100)` | Wants nice land, hates smog (counted twice: once through land value, once directly) |
+| 🛍️ C | `0.3 + 0.7 × LV/100` | Prefers nice areas, but will open a corner store anywhere |
+| 🏭 I | `1 − 0.5 × LV/100` | Prefers cheap land and ignores pollution |
+
+Homes and shops also have a **density cap** driven by land value. Industry can always reach density 3.
+
+| Land value | < 35 | 35–59 | ≥ 60 |
+| --- | --- | --- | --- |
+| Max density (R/C) | 1 | 2 | 3 |
+
+So the path to a dense downtown is: put commerce nearby, keep industry far away, and let the neighborhood mature.
+
+### 7. Growth & abandonment (with hysteresis)
+
+Each month, every zone tile rolls the dice.
+
+**Growth.** A tile gains +1 density with probability:
+
+```
+P(grow) = demand × desirability × 0.3
+```
+
+It only rolls if **all** of these hold:
+
+- it has road access
+- density is below its land-value cap
+- the building isn't in poor condition (≥ 30%)
+- demand > 0.1
+- desirability ≥ 0.25
+
+> *Example:* a home tile with land value 50 and no pollution has desirability 0.5. With residential demand 0.6 it grows with a 9% chance per month, so about once a year.
+
+**Abandonment.** An occupied tile loses 1 density with a **20% chance** if **any** of these holds:
+
+- no road access
+- demand < −0.3
+- condition < 30%
+- desirability < 0.15
+- density above its cap (land value dropped)
+
+**Why the thresholds are far apart.** Growth starts above +0.1 demand and abandonment only below −0.3. In the gap between them, buildings just stay put. Without that dead band, a tile sitting right at a single threshold would flicker every month between growing and emptying. The same idea is used in thermostats.
+
+```
+ demand  −1 ────────── −0.3 ──────────── +0.1 ────────── +1
+          │  abandon    │     stable      │     grow      │
+```
+
+The randomness is deliberate: a perfectly zoned street fills in over months, with a natural staggered look, instead of everything popping up at once.
+
+### 8. Decay, maintenance & collapse
+
+Infrastructure wears out every month, and the maintenance budget (0–100% per sector) fixes it:
+
+```
+road.condition     += −2   + 4 × budget.roads
+building.condition += −1.5 + 3 × budget.buildings
+```
+
+That puts the break-even point at **50% funding**. Above it, things recover. Below it, they slowly rot, and the consequences cascade:
+
+| Condition | Effect |
+| --- | --- |
+| Road < 20% | Road is unusable: BFS stops, neighborhoods get cut off |
+| Building < 30% | Stops growing, starts being abandoned |
+| Building = 0% | 💥 Collapse: density drops to 0 and a `collapse` event fires |
+
+The highway entry never decays: it's maintained by the "state government".
