@@ -171,3 +171,95 @@ Each step is a small pure-ish function in [`src/systems/`](src/systems). They mu
 | `gameOver` | Impeached |
 
 So "skip 12 months" feels fast, but you never sleep through a disaster.
+
+---
+
+## Algorithms
+
+### 1. Road connectivity: breadth-first flood fill
+
+A zone only "exists" economically if trucks, workers and customers can reach it from the outside world. Every month:
+
+1. Start a BFS at the **highway entry**.
+2. Expand to orthogonal neighbors that are **usable roads** (`condition ≥ 20`).
+3. A zone has `roadAccess` if any of its 4 neighbors was reached.
+
+```
+ H═══════╗          H = highway entry
+ R R R C ║  ✅       ═ = usable road
+         ╬═══       ╬ = broken road (condition < 20) → the BFS stops here
+         ║ R R  ❌   those homes are cut off and will slowly be abandoned
+```
+
+This one rule creates a lot of gameplay. A single neglected road can disconnect a whole neighborhood, and a town painted next to a road that goes nowhere never grows at all. Cost: `O(tiles)` per month.
+
+### 2. Influence fields: the shared building block
+
+Pollution and land value are both **fields**: values that spread from sources to nearby tiles. They use one helper, `spreadField(sources, radius)`, which spreads each source over a diamond (Manhattan distance) with **linear falloff**:
+
+```
+contribution = amount × (1 − distance / (radius + 1))      for distance ≤ radius
+```
+
+With `radius = 3`, a source contributes 100% on its own tile, then 75%, 50% and 25%, then nothing:
+
+```
+            25
+        25  50  25
+    25  50  75  50  25
+25  50  75 100  75  50  25
+    25  50  75  50  25
+        25  50  25
+            25
+```
+
+Overlapping sources add up. Cost: `O(sources × radius²)`, which is cheap enough to recompute every month.
+
+### 3. Pollution
+
+Every occupied industrial tile is a source of `10 × density`, spread over radius 3 and capped at 100.
+
+Industry doesn't care about pollution, but everyone else does: it lowers land value, scares off residents, and hurts approval.
+
+### 4. Land value (0–100)
+
+Land value is the engine's notion of *"how nice is it to be here"*:
+
+```
+landValue = clamp(
+    30                                   // base
+  + min(30, commerceField)               // shops nearby: 8 × density, radius 4
+  + min(15, homesField)                  // established neighborhood: 3 × density, radius 3
+  − 0.8 × pollution
+, 0, 100)
+```
+
+The caps stop a single giant mall from making the whole map premium. Land value then feeds three things: what density a zone can reach, how desirable a tile is, and how much residents pay in taxes.
+
+### 5. RCI demand
+
+Demand answers *"does the city want more of this sector?"* on a −1…1 scale. The three sectors feed each other, which creates natural growth cycles:
+
+```mermaid
+flowchart LR
+    R[🏠 Residents] -- need jobs --> I[🏭 Industry]
+    R -- need shops --> C[🛍️ Commerce]
+    I -- jobs attract --> R
+    C -- jobs attract --> R
+```
+
+```
+workers          = population × 0.6
+jobBalance       = clamp((jobs − workers) / max(workers, 20), −1, 1)
+commerceBalance  = clamp((population × 0.25 − commerceJobs) / max(population × 0.25, 5), −1, 1)
+taxPenalty(t)    = (t − 7%) × 4
+
+demand.R = 0.5 + 0.6 × jobBalance      − taxPenalty(tax.R)
+demand.C = 0.0 +       commerceBalance − taxPenalty(tax.C)
+demand.I = 0.4 − 0.6 × jobBalance      − taxPenalty(tax.I)
+```
+
+- An empty city wants homes and factories, but no shops: there are no customers yet.
+- Too many residents and not enough jobs make industry demand rise and residential demand fall.
+- Shops follow people.
+- Every point of tax above 7% pushes demand down. At 20%, nobody wants to move in.
