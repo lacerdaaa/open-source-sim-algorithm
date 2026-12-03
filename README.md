@@ -132,3 +132,42 @@ A zone at density 0 is just painted land. Density 1–3 means there are building
 Besides the tiles, the state carries three **per-tile layers** that are recomputed every month: `roadAccess`, `pollution` and `landValue`.
 
 The city starts with one special tile: the **highway entry**, on the west edge of the starting chunk. It is the city's only link to the outside world. It never decays, costs nothing to maintain, and can't be bulldozed.
+
+---
+
+## The monthly tick
+
+`simulateMonth(state)` clones the state and runs the systems in a fixed order. **Order matters**: each system reads what the previous ones wrote.
+
+```mermaid
+flowchart TD
+    A[📅 month += 1] --> B[🛣️ Road access<br/>flood fill from highway]
+    B --> C[🏭 Pollution field]
+    C --> D[💎 Land value field]
+    D --> E[📊 Population, jobs & RCI demand]
+    E --> F[🏗️ Growth]
+    F --> G[🏚️ Abandonment]
+    G --> H[⏳ Decay]
+    H --> I[🔧 Maintenance]
+    I --> J[💥 Collapse]
+    J --> K[💰 Budget: taxes − upkeep − admin − interest]
+    K --> L[🙂 Approval]
+    L --> M[🎯 Goals]
+    M --> N[⚖️ Defeat checks]
+    N --> O{events?}
+```
+
+Each step is a small pure-ish function in [`src/systems/`](src/systems). They mutate only the cloned state they receive, so they're trivial to unit test in isolation.
+
+### Advancing multiple months
+
+`advance(state, n)` calls `simulateMonth` up to `n` times and **stops early** when something happens that the player should react to:
+
+| Event | Meaning |
+| --- | --- |
+| `goalReached` | Population milestone hit, new land permits granted |
+| `warning` | 3rd straight month over the debt limit or under 20% approval |
+| `collapse` | A building hit 0% condition and fell down |
+| `gameOver` | Impeached |
+
+So "skip 12 months" feels fast, but you never sleep through a disaster.
