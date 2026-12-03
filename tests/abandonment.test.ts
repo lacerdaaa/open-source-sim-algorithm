@@ -2,19 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { createCity } from '../src/state';
 import { abandonZones } from '../src/systems/abandonment';
 import { updateRoadAccess } from '../src/systems/connectivity';
-import { fixedRng, ORIGIN, road, setTile, tileAt, zone } from './helpers';
+import { ENTRY, fixedRng, mainStreet, setTile, tileAt, zone } from './helpers';
+
+const X = ENTRY.x + 1;
+const Y = ENTRY.y - 1;
 
 function setup({ withRoad = true, demand = 0, condition = 100 } = {}) {
   const city = createCity();
-  setTile(city, ORIGIN, ORIGIN, zone('R', 2, condition));
-  if (withRoad) setTile(city, ORIGIN + 1, ORIGIN, road());
+  setTile(city, X, Y, zone('R', 2, condition));
+  if (withRoad) mainStreet(city);
   updateRoadAccess(city);
   city.demand.R = demand;
   return city;
 }
 
 const densityAt = (city: ReturnType<typeof createCity>) => {
-  const tile = tileAt(city, ORIGIN, ORIGIN);
+  const tile = tileAt(city, X, Y);
   return tile.kind === 'zone' ? tile.density : -1;
 };
 
