@@ -67,3 +67,6 @@ export const LAND_VALUE_BASE = 30;
 export const LAND_VALUE_PER_COMMERCE_DENSITY = 8;
 export const LAND_VALUE_COMMERCE_RADIUS = 4;
 export const LAND_VALUE_COMMERCE_CAP = 30;
+export const LAND_VALUE_PER_HOME_DENSITY = 3;
+export const LAND_VALUE_HOME_RADIUS = 3;
+export const LAND_VALUE_HOME_CAP = 15;
