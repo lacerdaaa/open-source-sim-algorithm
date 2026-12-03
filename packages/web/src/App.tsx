@@ -1,14 +1,8 @@
-import { useState } from 'react';
 import { MapView } from './components/MapView';
-import { GameStore } from './game/store';
+import type { GameStore } from './game/store';
 import { GameContext } from './game/useGame';
 
-export function App() {
-  const [store] = useState(() => {
-    const created = new GameStore();
-    if (import.meta.env.DEV) (window as unknown as { game: GameStore }).game = created;
-    return created;
-  });
+export function App({ store }: { store: GameStore }) {
   return (
     <GameContext.Provider value={store}>
       <MapView />
