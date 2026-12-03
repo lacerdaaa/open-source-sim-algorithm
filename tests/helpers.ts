@@ -26,3 +26,10 @@ export const zone = (type: Zone, density = 0, condition = 100): Tile => ({
 
 export const tileAt = (state: CityState, x: number, y: number): Tile =>
   state.tiles[tileIndex(x, y)];
+
+/** Builds a road east from the entry along its row (entry tile included). */
+export function mainStreet(state: CityState, length = 8, condition = 100): void {
+  for (let i = 0; i < length; i++) {
+    state.tiles[tileIndex(ENTRY.x + i, ENTRY.y)] = { kind: 'road', condition };
+  }
+}
