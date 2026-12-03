@@ -1,4 +1,6 @@
 import {
+  ADMIN_COST_PER_RESIDENT,
+  ADMIN_COST_SCALE,
   DEBT_LIMIT_BASE,
   DEBT_LIMIT_PER_RESIDENT,
   LOAN_INTEREST,
@@ -32,6 +34,12 @@ export function monthlyIncome(state: CityState): number {
   );
 }
 
+/** Sink that scales superlinearly: each resident costs more in a bigger city. */
+export function administrationCost(state: CityState): number {
+  const { population } = state.stats;
+  return population * ADMIN_COST_PER_RESIDENT * (1 + population / ADMIN_COST_SCALE);
+}
+
 export function monthlyExpenses(state: CityState): number {
   let roads = 0;
   let buildings = 0;
@@ -42,6 +50,7 @@ export function monthlyExpenses(state: CityState): number {
   return (
     roads * UPKEEP.road * state.budget.roads +
     buildings * UPKEEP.building * state.budget.buildings +
+    administrationCost(state) +
     state.debt * LOAN_INTEREST
   );
 }

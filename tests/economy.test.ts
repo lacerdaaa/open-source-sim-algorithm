@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { LOAN_INTEREST, TAX_BASE_PER_RESIDENT, UPKEEP } from '../src/config';
 import { createCity } from '../src/state';
 import { computeStats } from '../src/systems/demand';
-import { monthlyExpenses, monthlyIncome, settleBudget } from '../src/systems/economy';
+import {
+  administrationCost,
+  monthlyExpenses,
+  monthlyIncome,
+  settleBudget,
+} from '../src/systems/economy';
 import { ORIGIN, road, setTile, zone } from './helpers';
 
 describe('monthlyIncome', () => {
@@ -38,6 +43,16 @@ describe('monthlyExpenses', () => {
     expect(monthlyExpenses(city)).toBeCloseTo(
       UPKEEP.road * 0.5 + UPKEEP.building + 1000 * LOAN_INTEREST,
     );
+  });
+});
+
+describe('administrationCost', () => {
+  it('costs more per resident as the city grows', () => {
+    const city = createCity();
+    city.stats.population = 100;
+    const small = administrationCost(city) / 100;
+    city.stats.population = 4000;
+    expect(administrationCost(city) / 4000).toBeGreaterThan(small);
   });
 });
 
