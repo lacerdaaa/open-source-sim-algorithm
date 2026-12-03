@@ -3,19 +3,22 @@ import { MAX_DENSITY } from '../src/config';
 import { createCity } from '../src/state';
 import { updateRoadAccess } from '../src/systems/connectivity';
 import { growZones } from '../src/systems/growth';
-import { fixedRng, ORIGIN, road, setTile, tileAt, zone } from './helpers';
+import { ENTRY, fixedRng, mainStreet, setTile, tileAt, zone } from './helpers';
+
+const X = ENTRY.x + 1;
+const Y = ENTRY.y - 1;
 
 function cityWithZone(density = 0, condition = 100, withRoad = true) {
   const city = createCity();
-  setTile(city, ORIGIN, ORIGIN, zone('R', density, condition));
-  if (withRoad) setTile(city, ORIGIN + 1, ORIGIN, road());
+  setTile(city, X, Y, zone('R', density, condition));
+  if (withRoad) mainStreet(city);
   updateRoadAccess(city);
   city.demand = { R: 1, C: 0, I: 0 };
   return city;
 }
 
 const densityAt = (city: ReturnType<typeof createCity>) => {
-  const tile = tileAt(city, ORIGIN, ORIGIN);
+  const tile = tileAt(city, X, Y);
   return tile.kind === 'zone' ? tile.density : -1;
 };
 
