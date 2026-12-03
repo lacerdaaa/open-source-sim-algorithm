@@ -55,6 +55,16 @@ describe('growZones', () => {
     expect(densityAt(city)).toBe(MAX_DENSITY);
   });
 
+  it('grows faster on desirable land', () => {
+    const rich = cityWithZone();
+    const poor = cityWithZone();
+    poor.landValue.fill(40);
+    growZones(rich, fixedRng(0.15));
+    growZones(poor, fixedRng(0.15));
+    expect(densityAt(rich)).toBe(1);
+    expect(densityAt(poor)).toBe(0);
+  });
+
   it('depends on chance', () => {
     const city = cityWithZone();
     growZones(city, fixedRng(0.99));
