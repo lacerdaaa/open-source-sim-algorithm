@@ -13,8 +13,8 @@ export function reachableRoads(state: CityState): boolean[] {
 
   const queue: [number, number][] = [[state.entry.x, state.entry.y]];
   reached[start] = true;
-  while (queue.length > 0) {
-    const [x, y] = queue.shift()!;
+  for (let head = 0; head < queue.length; head++) {
+    const [x, y] = queue[head];
     for (const [nx, ny] of neighbors4(x, y)) {
       const i = tileIndex(nx, ny);
       if (reached[i] || !isUsableRoad(state.tiles[i])) continue;
