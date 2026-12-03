@@ -21,6 +21,9 @@ export class CityRenderer {
   /** Building tiles sorted back to front. */
   private drawOrder: number[] = [];
   protected buildingInfo = new Map<number, BuildingInfo>();
+  /** Animated building heights, easing toward the target for each tile. */
+  private heights = new Map<number, number>();
+  private animating = false;
   private city: CityState | null = null;
 
   constructor() {
@@ -39,6 +42,8 @@ export class CityRenderer {
     if (tilesChanged) {
       this.drawSurface();
       this.sortBuildings();
+      for (const key of this.heights.keys()) if (city.tiles[key].kind !== 'zone') this.heights.delete(key);
+      this.animating = true;
       this.drawBuildings();
     }
     if (overlayChanged) this.drawOverlay();
@@ -127,7 +132,25 @@ export class CityRenderer {
   }
 
   protected heightOf(index: number): number {
-    return this.targetHeight(index);
+    return this.heights.get(index) ?? 0;
+  }
+
+  /** Advances animations; call every frame with elapsed seconds. */
+  tick(dt: number): void {
+    if (!this.city || !this.animating) return;
+    let moving = false;
+    for (const i of this.drawOrder) {
+      const target = this.targetHeight(i);
+      const current = this.heights.get(i) ?? 0;
+      if (Math.abs(target - current) < 0.3) {
+        this.heights.set(i, target);
+        continue;
+      }
+      this.heights.set(i, current + (target - current) * Math.min(1, dt * 5));
+      moving = true;
+    }
+    this.drawBuildings();
+    this.animating = moving;
   }
 
   protected drawBuildings(): void {

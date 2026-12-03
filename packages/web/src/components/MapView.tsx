@@ -60,6 +60,8 @@ export function MapView() {
           },
         });
 
+        app.ticker.add((ticker) => renderer.tick(ticker.deltaMS / 1000));
+
         const sync = () => {
           const { city, overlay, tool } = store.getState();
           renderer.setCity(city, overlay, tool === 'land');
