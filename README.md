@@ -32,3 +32,45 @@ Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is t
 8. [Project structure](#project-structure)
 9. [Tuning guide](#tuning-guide)
 10. [Roadmap](#roadmap)
+
+---
+
+## Quick start
+
+```sh
+npm install
+npm test            # 137 tests, including balance scenarios
+npm run typecheck
+npm run balance     # prints how each reference city evolves over time
+```
+
+### Using the engine
+
+```ts
+import { createCity } from './src/state';
+import { buildRoad, paintZone } from './src/actions/build';
+import { setTaxes } from './src/actions/policy';
+import { advance } from './src/advance';
+
+let city = createCity(42); // seed
+
+// Every action returns { ok: true, state } or { ok: false, reason }
+const { x, y } = city.entry; // the highway tile
+for (let i = 1; i < 6; i++) {
+  const road = buildRoad(city, x + i, y);
+  if (road.ok) city = road.state;
+
+  const home = paintZone(city, x + i, y - 1, 'R');
+  if (home.ok) city = home.state;
+}
+
+const taxed = setTaxes(city, { R: 0.08 });
+if (taxed.ok) city = taxed.state;
+
+// Fast-forward a year. Stops early if something needs the player's attention.
+const { state, events, monthsSimulated } = advance(city, 12);
+console.log(state.stats.population, events, monthsSimulated);
+```
+
+Available actions: `buildRoad`, `paintZone`, `bulldoze`, `setTaxes`, `setBudget`, `buyChunk`.
+Failures come back as data (`not-owned`, `occupied`, `insufficient-funds`, `no-permit`, …), never as exceptions.
