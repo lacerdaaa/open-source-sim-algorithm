@@ -1,4 +1,4 @@
-import { type CityState, CHUNK_SIZE, isOwnedTile, type Point, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
+import { type CityState, CHUNK_SIZE, CHUNKS_PER_SIDE, chunkIndex, isOwnedTile, type Point, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
 import { Container, Graphics } from 'pixi.js';
 import { depthOf, TILE_H, tileToScreen } from '../iso/projection';
 import type { Overlay } from '../game/store';
@@ -16,16 +16,20 @@ export class CityRenderer {
   private readonly buildings = new Graphics();
   private overlayMode: Overlay = 'none';
   private readonly preview = new Graphics();
+  private readonly land = new Graphics();
+  private showingLand = false;
   /** Building tiles sorted back to front. */
   private drawOrder: number[] = [];
   protected buildingInfo = new Map<number, BuildingInfo>();
   private city: CityState | null = null;
 
   constructor() {
-    this.world.addChild(this.ground, this.surface, this.overlay, this.buildings, this.preview);
+    this.world.addChild(this.ground, this.surface, this.overlay, this.land, this.buildings, this.preview);
   }
 
-  setCity(city: CityState, overlay: Overlay = 'none'): void {
+  setCity(city: CityState, overlay: Overlay = 'none', showLand = false): void {
+    const landChanged = this.showingLand !== showLand || !this.city || this.city.ownedChunks !== city.ownedChunks;
+    this.showingLand = showLand;
     const overlayChanged = !this.city || this.city !== city || this.overlayMode !== overlay;
     this.overlayMode = overlay;
     const groundChanged = !this.city || this.city.ownedChunks !== city.ownedChunks;
@@ -38,6 +42,7 @@ export class CityRenderer {
       this.drawBuildings();
     }
     if (overlayChanged) this.drawOverlay();
+    if (landChanged) this.drawBuyableLand();
     this.buildings.alpha = overlay === 'none' ? 1 : 0.3;
   }
 
@@ -173,6 +178,28 @@ export class CityRenderer {
         if (!cell) continue;
         const { x: sx, y: sy } = tileToScreen(x, y);
         fillDiamond(g, sx, sy, cell.color, cell.alpha);
+      }
+    }
+  }
+
+  /** Outlines chunks that can be bought (adjacent to owned land) while the land tool is active. */
+  private drawBuyableLand(): void {
+    const city = this.city!;
+    const g = this.land.clear();
+    if (!this.showingLand) return;
+    const owned = (cx: number, cy: number) =>
+      cx >= 0 && cy >= 0 && cx < CHUNKS_PER_SIDE && cy < CHUNKS_PER_SIDE && city.ownedChunks[chunkIndex(cx, cy)];
+    for (let cy = 0; cy < CHUNKS_PER_SIDE; cy++) {
+      for (let cx = 0; cx < CHUNKS_PER_SIDE; cx++) {
+        if (owned(cx, cy)) continue;
+        if (!owned(cx + 1, cy) && !owned(cx - 1, cy) && !owned(cx, cy + 1) && !owned(cx, cy - 1)) continue;
+        const a = tileToScreen(cx * CHUNK_SIZE, cy * CHUNK_SIZE);
+        const b = tileToScreen((cx + 1) * CHUNK_SIZE, cy * CHUNK_SIZE);
+        const c = tileToScreen((cx + 1) * CHUNK_SIZE, (cy + 1) * CHUNK_SIZE);
+        const d = tileToScreen(cx * CHUNK_SIZE, (cy + 1) * CHUNK_SIZE);
+        g.poly([a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y])
+          .fill({ color: COLORS.buyable, alpha: 0.12 })
+          .stroke({ color: COLORS.buyable, width: 2, alpha: 0.8 });
       }
     }
   }

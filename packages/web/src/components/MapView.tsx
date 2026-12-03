@@ -60,7 +60,10 @@ export function MapView() {
           },
         });
 
-        const sync = () => renderer.setCity(store.getState().city, store.getState().overlay);
+        const sync = () => {
+          const { city, overlay, tool } = store.getState();
+          renderer.setCity(city, overlay, tool === 'land');
+        };
         sync();
         unsubscribe = store.subscribe(sync);
       });
