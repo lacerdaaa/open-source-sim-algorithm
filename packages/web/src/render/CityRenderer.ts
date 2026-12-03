@@ -1,7 +1,9 @@
 import { type CityState, CHUNK_SIZE, isOwnedTile, type Point, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
 import { Container, Graphics } from 'pixi.js';
 import { depthOf, TILE_H, tileToScreen } from '../iso/projection';
+import type { Overlay } from '../game/store';
 import { fillDiamond, strokeDiamond } from './draw';
+import { overlayCell } from './overlays';
 import { type BuildingInfo, drawBuilding, tileHash } from './buildings';
 import { COLORS, HEIGHT_PER_DENSITY, ZONE_COLORS } from './palette';
 
@@ -10,7 +12,9 @@ export class CityRenderer {
   readonly world = new Container();
   private readonly ground = new Graphics();
   private readonly surface = new Graphics();
+  private readonly overlay = new Graphics();
   private readonly buildings = new Graphics();
+  private overlayMode: Overlay = 'none';
   private readonly preview = new Graphics();
   /** Building tiles sorted back to front. */
   private drawOrder: number[] = [];
@@ -18,10 +22,12 @@ export class CityRenderer {
   private city: CityState | null = null;
 
   constructor() {
-    this.world.addChild(this.ground, this.surface, this.buildings, this.preview);
+    this.world.addChild(this.ground, this.surface, this.overlay, this.buildings, this.preview);
   }
 
-  setCity(city: CityState): void {
+  setCity(city: CityState, overlay: Overlay = 'none'): void {
+    const overlayChanged = !this.city || this.city !== city || this.overlayMode !== overlay;
+    this.overlayMode = overlay;
     const groundChanged = !this.city || this.city.ownedChunks !== city.ownedChunks;
     const tilesChanged = !this.city || this.city.tiles !== city.tiles;
     this.city = city;
@@ -31,6 +37,7 @@ export class CityRenderer {
       this.sortBuildings();
       this.drawBuildings();
     }
+    if (overlayChanged) this.drawOverlay();
   }
 
   private drawGround(): void {
@@ -152,5 +159,20 @@ export class CityRenderer {
     }
     const { x: sx, y: sy } = tileToScreen(hover.x, hover.y);
     strokeDiamond(g, sx, sy, COLORS.hover, 1.5, 0.9);
+  }
+
+  private drawOverlay(): void {
+    const city = this.city!;
+    const g = this.overlay.clear();
+    if (this.overlayMode === 'none') return;
+    for (let y = 0; y < WORLD_SIZE; y++) {
+      for (let x = 0; x < WORLD_SIZE; x++) {
+        if (!isOwnedTile(city, x, y)) continue;
+        const cell = overlayCell(city, this.overlayMode, tileIndex(x, y));
+        if (!cell) continue;
+        const { x: sx, y: sy } = tileToScreen(x, y);
+        fillDiamond(g, sx, sy, cell.color, cell.alpha);
+      }
+    }
   }
 }

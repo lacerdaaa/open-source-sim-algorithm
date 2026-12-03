@@ -60,8 +60,9 @@ export function MapView() {
           },
         });
 
-        renderer.setCity(store.getState().city);
-        unsubscribe = store.subscribe(() => renderer.setCity(store.getState().city));
+        const sync = () => renderer.setCity(store.getState().city, store.getState().overlay);
+        sync();
+        unsubscribe = store.subscribe(sync);
       });
 
     return () => {
