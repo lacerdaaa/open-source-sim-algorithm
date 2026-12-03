@@ -71,3 +71,64 @@ body,
 .warn {
   color: #ffd166;
 }
+
+.toolbar {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  user-select: none;
+}
+
+.tool {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 168px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tool.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.tool-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.tool-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tool-meta {
+  font-size: 11px;
+  color: #9a978f;
+}
+
+.kbd {
+  float: right;
+  font-size: 10px;
+  color: #77746d;
+  border: 1px solid #3a3d45;
+  border-radius: 4px;
+  padding: 0 4px;
+}
