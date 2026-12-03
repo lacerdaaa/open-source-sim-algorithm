@@ -513,3 +513,24 @@ scripts/
 └── balance-report.ts       # npm run balance
 tests/                      # one test file per system + balance + integration
 ```
+
+---
+
+## Tuning guide
+
+Want a different game feel? These are the knobs that matter most:
+
+| I want… | Change |
+| --- | --- |
+| Faster / slower growth overall | `GROWTH_CHANCE` |
+| A tighter budget | `TAX_BASE_PER_*` ↓ or `UPKEEP` ↑ |
+| Big cities to get harder | `ADMIN_COST_SCALE` ↓ (stronger superlinear cost) |
+| Players to care less about smog | `POLLUTION_PER_INDUSTRY_DENSITY` ↓ or `LAND_VALUE_POLLUTION_WEIGHT` ↓ |
+| Downtowns easier to reach | `DENSITY_LAND_VALUE_STEPS` ↓ |
+| Neglect to bite harder | `DECAY` ↑ or `ROAD_FAILURE_CONDITION` ↑ |
+| A more forgiving mayor job | `DEFEAT_MONTHS` ↑ or `LOW_APPROVAL` ↓ |
+| Expansion to be slower | `CHUNK_BASE_COST` ↑ or fewer `chunkPermits` in `GOALS` |
+
+Workflow: change a number → `npm run balance` → check the tables → `npm test`. The balance tests will tell you if you broke a core promise of the game.
+
+> Treat the scenarios as a way to catch **2× and 10× mistakes**, not to pick final values. Real players play differently from scripted cities, so playtest with people who aren't you.
