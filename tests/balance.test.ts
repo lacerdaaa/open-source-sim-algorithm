@@ -52,4 +52,9 @@ describe('balance: failure modes', () => {
       expect.objectContaining({ type: 'gameOver', reason: 'approval' }),
     );
   });
+
+  it('a town cut off from the highway never grows', () => {
+    const timeline = runTimeline(SCENARIOS.isolatedTown(1), 36);
+    expect(Math.max(...timeline.map((m) => m.population))).toBe(0);
+  });
 });
