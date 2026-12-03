@@ -517,3 +517,19 @@ If a tuning change breaks the intended game feel, CI goes red.
 | Sprawl | survived forever | impeached at month 97 |
 | Max taxes | survived forever | impeached at month 12 |
 | Planned layout vs homes next to industry | same | +70% population |
+
+---
+
+## Design principles
+
+**Determinism.** Randomness comes from a seeded Mulberry32 generator, and its internal state is stored *in the city state* (`rngState`). Saving a game is `JSON.stringify(city)`. Reproducing a player's bug report means replaying their seed and actions. Tests can assert exact outcomes.
+
+**Immutability at the boundary.** `simulateMonth` and every action `structuredClone` the input and return a new state. Inside a tick, systems mutate the clone freely, which keeps them fast and simple. Callers never see a half-updated city, and you get undo/redo and replays for free.
+
+**Turn-based, no frame time.** A month is the atomic unit. Nothing depends on wall-clock time or frame rate. "Advance 12 months" is literally a loop.
+
+**Small systems, fixed order.** Each concern (connectivity, pollution, demand, …) is one file with one job. The tick in [`src/simulate.ts`](src/simulate.ts) is a readable list of calls, and reordering or adding a system is a one-line change.
+
+**Errors as data.** Actions return `{ ok: false, reason }` instead of throwing, so a UI can show "Not enough money" without try/catch.
+
+**Config over code.** Every tunable number lives in [`src/config.ts`](src/config.ts). Tests reference those constants instead of hard-coding values, so tuning rarely breaks unit tests. The balance tests catch the cases where it should.
