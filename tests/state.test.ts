@@ -12,6 +12,11 @@ describe('createCity', () => {
     expect(city.month).toBe(0);
   });
 
+  it('places the highway entry inside the starting chunk', () => {
+    const city = createCity();
+    expect(isOwnedTile(city, city.entry.x, city.entry.y)).toBe(true);
+  });
+
   it('owns only the center chunk', () => {
     const city = createCity();
     expect(city.ownedChunks.filter(Boolean)).toHaveLength(1);

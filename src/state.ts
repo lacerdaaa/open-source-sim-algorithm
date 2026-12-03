@@ -1,6 +1,7 @@
 import {
   CHUNK_SIZE,
   CHUNKS_PER_SIDE,
+  ENTRY_OFFSET,
   NEUTRAL_TAX,
   STARTING_APPROVAL,
   STARTING_CASH,
@@ -48,10 +49,15 @@ export function createCity(seed = 1): CityState {
   const ownedChunks = new Array<boolean>(CHUNKS_PER_SIDE * CHUNKS_PER_SIDE).fill(false);
   const center = Math.floor(CHUNKS_PER_SIDE / 2);
   ownedChunks[chunkIndex(center, center)] = true;
+  const entry = {
+    x: center * CHUNK_SIZE + ENTRY_OFFSET.x,
+    y: center * CHUNK_SIZE + ENTRY_OFFSET.y,
+  };
 
   return {
     month: 0,
     tiles: Array.from({ length: tileCount }, (): Tile => ({ kind: 'empty' })),
+    entry,
     roadAccess: new Array<boolean>(tileCount).fill(false),
     ownedChunks,
     chunkPermits: 0,

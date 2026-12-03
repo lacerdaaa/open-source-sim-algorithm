@@ -43,6 +43,8 @@ export type SimEvent =
 export interface CityState {
   month: number;
   tiles: Tile[];
+  /** Highway tile connecting the city to the outside world. */
+  entry: Point;
   roadAccess: boolean[];
   ownedChunks: boolean[];
   chunkPermits: number;
