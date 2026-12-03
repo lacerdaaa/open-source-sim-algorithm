@@ -365,7 +365,7 @@ body,
 
 .tip {
   position: absolute;
-  top: 96px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   width: 420px;
