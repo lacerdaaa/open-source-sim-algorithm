@@ -397,3 +397,123 @@ approval < 20%   → monthsLowApproval++
 month 3 → ⚠️ warning event (stops a multi-month advance)
 month 6 → 🏛️ impeached: gameOver
 ```
+
+---
+
+## Economy & balancing
+
+The economy follows the **faucet / sink** model from [Mekai Games' devlog on balancing a game economy](https://mekaigames.com/pt-br/devlog/balance-game-economy-spreadsheet). Faucets put money in, sinks take it out, and if faucets win for too long the cash pile grows without bound and every price in the game stops meaning anything.
+
+| 🚰 Faucets (money in) | 🕳️ Sinks (money out) |
+| --- | --- |
+| Residential tax (scaled by land value) | Road & building upkeep |
+| Commercial tax per job | Administration (superlinear in population) |
+| Industrial tax per job | Construction: road 25, zone 10, bulldoze 5 |
+| | Land chunks: 2 000 × 2ⁿ |
+| | Loan interest: 1% per month |
+
+### The pacing metric
+
+The devlog's key idea is to measure **"runs to afford"**: how much play the next upgrade takes. Here that becomes:
+
+```
+monthsToNextChunk = nextChunkCost / monthlyNetIncome
+```
+
+The target band is **8–24 months** for a healthy town. Below that, expansion is trivial. Above it, the player hits a wall.
+
+### Reference scenarios
+
+[`src/balance/scenarios.ts`](src/balance/scenarios.ts) builds five reference cities using the real player actions, so construction costs count. [`src/balance/timeline.ts`](src/balance/timeline.ts) plays them month by month. Current results (`npm run balance`):
+
+| Scenario | What it is | Outcome |
+| --- | --- | --- |
+| `starterTown` | Homes across the street from factories | 130 pop, ~13 months per chunk, never quite gets dense |
+| `plannedTown` | Homes by the entry, shops in the middle, industry in a far corner | **220 pop**, reaches *village* at month 37, ~12 months per chunk |
+| `sprawl` | Roads everywhere, almost no zones | Cash runs out at month ~48, debt warning at 94, **impeached at month 97** |
+| `taxHike` | Starter town at 20% tax | Nobody moves in, **impeached for low approval at month 12** |
+| `isolatedTown` | Zones along a road that never reaches the highway | **0 residents, forever** |
+
+### Balance tests
+
+These outcomes aren't just documented, they're **asserted** in [`tests/balance.test.ts`](tests/balance.test.ts):
+
+- the starter town survives 5 years and hits its first goal within 18 months
+- buying a chunk takes 8–24 months of income
+- a planned layout outgrows homes built next to industry
+- sprawl ends in debt impeachment
+- maximum taxes end in approval impeachment
+- disconnected towns never grow
+- the starter town survives across several random seeds
+
+If a tuning change breaks the intended game feel, CI goes red.
+
+### Before vs after the rebalance
+
+| Metric | v1 | Now |
+| --- | --- | --- |
+| Months to afford a chunk (mature town) | 4 | 12–14 |
+| Starter town cash at year 5 | 33 000 | 11 000 |
+| Sprawl | survived forever | impeached at month 97 |
+| Max taxes | survived forever | impeached at month 12 |
+| Planned layout vs homes next to industry | same | +70% population |
+
+---
+
+## Economy & balancing
+
+The economy follows the **faucet / sink** model from [Mekai Games' devlog on balancing a game economy](https://mekaigames.com/pt-br/devlog/balance-game-economy-spreadsheet). Faucets put money in, sinks take it out, and if faucets win for too long the cash pile grows without bound and every price in the game stops meaning anything.
+
+| 🚰 Faucets (money in) | 🕳️ Sinks (money out) |
+| --- | --- |
+| Residential tax (scaled by land value) | Road & building upkeep |
+| Commercial tax per job | Administration (superlinear in population) |
+| Industrial tax per job | Construction: road 25, zone 10, bulldoze 5 |
+| | Land chunks: 2 000 × 2ⁿ |
+| | Loan interest: 1% per month |
+
+### The pacing metric
+
+The devlog's key idea is to measure **"runs to afford"**: how much play the next upgrade takes. Here that becomes:
+
+```
+monthsToNextChunk = nextChunkCost / monthlyNetIncome
+```
+
+The target band is **8–24 months** for a healthy town. Below that, expansion is trivial. Above it, the player hits a wall.
+
+### Reference scenarios
+
+[`src/balance/scenarios.ts`](src/balance/scenarios.ts) builds five reference cities using the real player actions, so construction costs count. [`src/balance/timeline.ts`](src/balance/timeline.ts) plays them month by month. Current results (`npm run balance`):
+
+| Scenario | What it is | Outcome |
+| --- | --- | --- |
+| `starterTown` | Homes across the street from factories | 130 pop, ~13 months per chunk, never quite gets dense |
+| `plannedTown` | Homes by the entry, shops in the middle, industry in a far corner | **220 pop**, reaches *village* at month 37, ~12 months per chunk |
+| `sprawl` | Roads everywhere, almost no zones | Cash runs out at month ~48, debt warning at 94, **impeached at month 97** |
+| `taxHike` | Starter town at 20% tax | Nobody moves in, **impeached for low approval at month 12** |
+| `isolatedTown` | Zones along a road that never reaches the highway | **0 residents, forever** |
+
+### Balance tests
+
+These outcomes aren't just documented, they're **asserted** in [`tests/balance.test.ts`](tests/balance.test.ts):
+
+- the starter town survives 5 years and hits its first goal within 18 months
+- buying a chunk takes 8–24 months of income
+- a planned layout outgrows homes built next to industry
+- sprawl ends in debt impeachment
+- maximum taxes end in approval impeachment
+- disconnected towns never grow
+- the starter town survives across several random seeds
+
+If a tuning change breaks the intended game feel, CI goes red.
+
+### Before vs after the rebalance
+
+| Metric | v1 | Now |
+| --- | --- | --- |
+| Months to afford a chunk (mature town) | 4 | 12–14 |
+| Starter town cash at year 5 | 33 000 | 11 000 |
+| Sprawl | survived forever | impeached at month 97 |
+| Max taxes | survived forever | impeached at month 12 |
+| Planned layout vs homes next to industry | same | +70% population |
