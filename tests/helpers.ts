@@ -1,10 +1,13 @@
-import { CHUNK_SIZE, CHUNKS_PER_SIDE } from '../src/config';
+import { CHUNK_SIZE, CHUNKS_PER_SIDE, ENTRY_OFFSET } from '../src/config';
 import type { Rng } from '../src/rng';
 import { tileIndex } from '../src/state';
 import type { CityState, Tile, Zone } from '../src/types';
 
 /** Top-left tile of the starting (center) chunk. */
 export const ORIGIN = Math.floor(CHUNKS_PER_SIDE / 2) * CHUNK_SIZE;
+
+/** Highway entry of a fresh city. */
+export const ENTRY = { x: ORIGIN + ENTRY_OFFSET.x, y: ORIGIN + ENTRY_OFFSET.y };
 
 export const fixedRng = (value: number): Rng => ({ next: () => value, state: 0 });
 
