@@ -28,6 +28,14 @@ describe('monthlyExpenses', () => {
   });
 });
 
+describe('highway entry upkeep', () => {
+  it('is paid by the state, not the city', () => {
+    const city = createCity();
+    setTile(city, city.entry.x, city.entry.y, road());
+    expect(monthlyExpenses(city)).toBe(0);
+  });
+});
+
 describe('settleBudget', () => {
   it('turns a shortfall into debt', () => {
     const city = createCity();

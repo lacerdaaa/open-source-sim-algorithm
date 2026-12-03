@@ -7,6 +7,7 @@ import {
   TAX_BASE_PER_RESIDENT,
   UPKEEP,
 } from '../config';
+import { isEntryIndex } from '../state';
 import type { CityState } from '../types';
 
 export function monthlyIncome(state: CityState): number {
@@ -21,10 +22,10 @@ export function monthlyIncome(state: CityState): number {
 export function monthlyExpenses(state: CityState): number {
   let roads = 0;
   let buildings = 0;
-  for (const tile of state.tiles) {
-    if (tile.kind === 'road') roads++;
+  state.tiles.forEach((tile, i) => {
+    if (tile.kind === 'road' && !isEntryIndex(state, i)) roads++;
     if (tile.kind === 'zone' && tile.density > 0) buildings++;
-  }
+  });
   return (
     roads * UPKEEP.road * state.budget.roads +
     buildings * UPKEEP.building * state.budget.buildings +
