@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { createCity } from '../src/state';
+import { abandonZones } from '../src/systems/abandonment';
+import { updateRoadAccess } from '../src/systems/connectivity';
+import { fixedRng, ORIGIN, road, setTile, tileAt, zone } from './helpers';
+
+function setup({ withRoad = true, demand = 0, condition = 100 } = {}) {
+  const city = createCity();
+  setTile(city, ORIGIN, ORIGIN, zone('R', 2, condition));
+  if (withRoad) setTile(city, ORIGIN + 1, ORIGIN, road());
+  updateRoadAccess(city);
+  city.demand.R = demand;
+  return city;
+}
+
+const densityAt = (city: ReturnType<typeof createCity>) => {
+  const tile = tileAt(city, ORIGIN, ORIGIN);
+  return tile.kind === 'zone' ? tile.density : -1;
+};
+
+describe('abandonZones', () => {
+  it('keeps healthy zones', () => {
+    const city = setup();
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(2);
+  });
+
+  it('abandons zones without road access', () => {
+    const city = setup({ withRoad: false });
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(1);
+  });
+
+  it('abandons zones with very negative demand', () => {
+    const city = setup({ demand: -0.5 });
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(1);
+  });
+
+  it('keeps zones in the hysteresis band', () => {
+    const city = setup({ demand: -0.1 });
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(2);
+  });
+
+  it('abandons buildings in poor condition', () => {
+    const city = setup({ condition: 10 });
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(1);
+  });
+});
