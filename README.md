@@ -93,3 +93,42 @@ You are the mayor. Each **turn is one month**, and you can advance 1, 3 or 12 mo
 **You lose** by impeachment: 6 straight months over the debt limit, or 6 straight months below 20% approval (you get a warning at month 3).
 
 The fun is in the tension between the two. Raising taxes saves your budget but makes people unhappy. Cutting maintenance saves money today, but the roads break tomorrow. Putting industry near homes brings jobs, and it also brings smog.
+
+---
+
+## World model
+
+```
+ world = 8 × 8 chunks, chunk = 8 × 8 tiles  →  64 × 64 tiles
+
+ ┌───┬───┬───┬───┬───┬───┬───┬───┐
+ │   │   │   │   │   │   │   │   │      ■ owned at start (center chunk)
+ ├───┼───┼───┼───┼───┼───┼───┼───┤      ▢ buyable: adjacent + permit + cash
+ │   │   │   │ ▢ │   │   │   │   │
+ ├───┼───┼───┼───┼───┼───┼───┼───┤      Each chunk costs 2× the previous one:
+ │   │   │ ▢ │ ■ │ ▢ │   │   │   │      2 000 → 4 000 → 8 000 → …
+ ├───┼───┼───┼───┼───┼───┼───┼───┤
+ │   │   │   │ ▢ │   │   │   │   │
+ └───┴───┴───┴───┴───┴───┴───┴───┘
+```
+
+Each tile is one of:
+
+```ts
+type Tile =
+  | { kind: 'empty' }
+  | { kind: 'road'; condition: number }                                 // 0..100
+  | { kind: 'zone'; zone: 'R' | 'C' | 'I'; density: number; condition: number }; // density 0..3
+```
+
+A zone at density 0 is just painted land. Density 1–3 means there are buildings on it:
+
+| Density | Residential | Commercial | Industrial |
+| --- | --- | --- | --- |
+| 1 | 10 residents | 6 jobs | 10 jobs |
+| 2 | 20 residents | 12 jobs | 20 jobs |
+| 3 | 30 residents | 18 jobs | 30 jobs |
+
+Besides the tiles, the state carries three **per-tile layers** that are recomputed every month: `roadAccess`, `pollution` and `landValue`.
+
+The city starts with one special tile: the **highway entry**, on the west edge of the starting chunk. It is the city's only link to the outside world. It never decays, costs nothing to maintain, and can't be bulldozed.
