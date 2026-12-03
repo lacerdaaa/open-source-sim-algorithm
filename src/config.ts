@@ -63,7 +63,7 @@ export const WARNING_MONTHS = 3;
 export const DEFEAT_MONTHS = 6;
 
 // Construction costs
-export const COST = { road: 10, zone: 5, bulldoze: 2 } as const;
+export const COST = { road: 25, zone: 10, bulldoze: 5 } as const;
 export const CHUNK_BASE_COST = 2_000;
 
 // Pollution
