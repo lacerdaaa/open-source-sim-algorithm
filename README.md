@@ -74,3 +74,22 @@ console.log(state.stats.population, events, monthsSimulated);
 
 Available actions: `buildRoad`, `paintZone`, `bulldoze`, `setTaxes`, `setBudget`, `buyChunk`.
 Failures come back as data (`not-owned`, `occupied`, `insufficient-funds`, `no-permit`, …), never as exceptions.
+
+---
+
+## The game in one minute
+
+You are the mayor. Each **turn is one month**, and you can advance 1, 3 or 12 months at once.
+
+| You control | The simulation decides |
+| --- | --- |
+| Where roads go | Which zones are reachable |
+| Where to paint **R**esidential, **C**ommercial and **I**ndustrial zones | Whether buildings appear, densify, or get abandoned |
+| Tax rate per sector (0–20%) | Demand, income, and how much people like you |
+| Maintenance budget (roads / buildings) | How fast infrastructure decays |
+| When to buy new land | When you're *allowed* to (population goals) |
+
+**You win** by growing: population milestones unlock permits to buy neighboring land.
+**You lose** by impeachment: 6 straight months over the debt limit, or 6 straight months below 20% approval (you get a warning at month 3).
+
+The fun is in the tension between the two. Raising taxes saves your budget but makes people unhappy. Cutting maintenance saves money today, but the roads break tomorrow. Putting industry near homes brings jobs, and it also brings smog.
