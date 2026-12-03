@@ -18,3 +18,12 @@ describe('balance: starter town', () => {
     expect(hit?.month).toBeLessThanOrEqual(18);
   });
 });
+
+describe('balance: land pacing', () => {
+  // Mekai-style "runs to afford": months of net income needed for the next chunk.
+  it.each(['starterTown', 'plannedTown'] as const)('%s affords a chunk in 8-24 months', (name) => {
+    const months = at(runTimeline(SCENARIOS[name](1), 36), 36).monthsToNextChunk;
+    expect(months).toBeGreaterThanOrEqual(8);
+    expect(months).toBeLessThanOrEqual(24);
+  });
+});
