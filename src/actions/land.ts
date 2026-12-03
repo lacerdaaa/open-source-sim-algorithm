@@ -1,5 +1,5 @@
 import { CHUNK_BASE_COST, CHUNKS_PER_SIDE } from '../config';
-import { chunkIndex } from '../state';
+import { chunkIndex, cloneCity } from '../state';
 import type { ActionResult, CityState } from '../types';
 
 /** Each extra chunk costs twice as much as the previous one. */
@@ -32,7 +32,7 @@ export function buyChunk(state: CityState, cx: number, cy: number): ActionResult
   const cost = chunkCost(state);
   if (state.cash < cost) return { ok: false, reason: 'insufficient-funds' };
 
-  const next = structuredClone(state);
+  const next = cloneCity(state);
   next.ownedChunks[chunkIndex(cx, cy)] = true;
   next.chunkPermits -= 1;
   next.cash -= cost;
