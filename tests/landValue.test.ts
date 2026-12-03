@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LAND_VALUE_BASE, LAND_VALUE_COMMERCE_CAP } from '../src/config';
 import { createCity, tileIndex } from '../src/state';
 import { updateLandValue } from '../src/systems/landValue';
+import { updatePollution } from '../src/systems/pollution';
 import { ORIGIN, setTile, zone } from './helpers';
 
 const at = (city: ReturnType<typeof createCity>, x: number, y: number) =>
@@ -33,5 +34,20 @@ describe('updateLandValue', () => {
     setTile(city, ORIGIN, ORIGIN, zone('R', 2));
     updateLandValue(city);
     expect(at(city, ORIGIN + 1, ORIGIN)).toBeGreaterThan(LAND_VALUE_BASE);
+  });
+
+  it('drops near polluting industry', () => {
+    const city = createCity();
+    setTile(city, ORIGIN, ORIGIN, zone('I', 3));
+    updatePollution(city);
+    updateLandValue(city);
+    expect(at(city, ORIGIN + 1, ORIGIN)).toBeLessThan(LAND_VALUE_BASE);
+  });
+
+  it('never goes below zero', () => {
+    const city = createCity();
+    city.pollution.fill(100);
+    updateLandValue(city);
+    expect(Math.min(...city.landValue)).toBe(0);
   });
 });

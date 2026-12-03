@@ -6,6 +6,7 @@ import {
   LAND_VALUE_HOME_RADIUS,
   LAND_VALUE_PER_COMMERCE_DENSITY,
   LAND_VALUE_PER_HOME_DENSITY,
+  LAND_VALUE_POLLUTION_WEIGHT,
   WORLD_SIZE,
 } from '../config';
 import { type FieldSource, spreadField } from '../fields';
@@ -26,6 +27,7 @@ function zoneSources(state: CityState, zone: Zone, perDensity: number): FieldSou
   return sources;
 }
 
+/** Commerce and neighborhoods raise land value; pollution lowers it. Expects fresh pollution. */
 export function updateLandValue(state: CityState): void {
   const commerce = spreadField(
     zoneSources(state, 'C', LAND_VALUE_PER_COMMERCE_DENSITY),
@@ -39,7 +41,8 @@ export function updateLandValue(state: CityState): void {
     clamp(
       LAND_VALUE_BASE +
         Math.min(LAND_VALUE_COMMERCE_CAP, commerce[i]) +
-        Math.min(LAND_VALUE_HOME_CAP, homes[i]),
+        Math.min(LAND_VALUE_HOME_CAP, homes[i]) -
+        state.pollution[i] * LAND_VALUE_POLLUTION_WEIGHT,
     ),
   );
 }
