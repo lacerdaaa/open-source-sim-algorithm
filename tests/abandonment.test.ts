@@ -12,6 +12,7 @@ function setup({ withRoad = true, demand = 0, condition = 100 } = {}) {
   setTile(city, X, Y, zone('R', 2, condition));
   if (withRoad) mainStreet(city);
   updateRoadAccess(city);
+  city.landValue.fill(80);
   city.demand.R = demand;
   return city;
 }

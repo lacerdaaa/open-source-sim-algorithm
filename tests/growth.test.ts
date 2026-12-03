@@ -13,6 +13,7 @@ function cityWithZone(density = 0, condition = 100, withRoad = true) {
   setTile(city, X, Y, zone('R', density, condition));
   if (withRoad) mainStreet(city);
   updateRoadAccess(city);
+  city.landValue.fill(80);
   city.demand = { R: 1, C: 0, I: 0 };
   return city;
 }
