@@ -26,6 +26,13 @@ describe('decayInfrastructure', () => {
     expect(conditionAt(city, ORIGIN)).toBe(100);
   });
 
+  it('keeps the highway entry intact', () => {
+    const city = createCity();
+    setTile(city, city.entry.x, city.entry.y, road());
+    decayInfrastructure(city);
+    expect(tileAt(city, city.entry.x, city.entry.y)).toMatchObject({ condition: 100 });
+  });
+
   it('never goes below zero', () => {
     const city = createCity();
     setTile(city, ORIGIN, ORIGIN, road(1));
