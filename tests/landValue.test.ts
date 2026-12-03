@@ -27,4 +27,11 @@ describe('updateLandValue', () => {
     updateLandValue(city);
     expect(at(city, ORIGIN + 3, ORIGIN + 1)).toBe(LAND_VALUE_BASE + LAND_VALUE_COMMERCE_CAP);
   });
+
+  it('rises slightly in established neighborhoods', () => {
+    const city = createCity();
+    setTile(city, ORIGIN, ORIGIN, zone('R', 2));
+    updateLandValue(city);
+    expect(at(city, ORIGIN + 1, ORIGIN)).toBeGreaterThan(LAND_VALUE_BASE);
+  });
 });
