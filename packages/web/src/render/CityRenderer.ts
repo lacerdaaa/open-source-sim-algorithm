@@ -16,6 +16,8 @@ export class CityRenderer {
   private readonly buildings = new Graphics();
   private overlayMode: Overlay = 'none';
   private readonly preview = new Graphics();
+  private readonly smoke = new Graphics();
+  private particles: { x: number; y: number; age: number; life: number; drift: number }[] = [];
   private readonly land = new Graphics();
   private showingLand = false;
   /** Building tiles sorted back to front. */
@@ -27,7 +29,7 @@ export class CityRenderer {
   private city: CityState | null = null;
 
   constructor() {
-    this.world.addChild(this.ground, this.surface, this.overlay, this.land, this.buildings, this.preview);
+    this.world.addChild(this.ground, this.surface, this.overlay, this.land, this.buildings, this.smoke, this.preview);
   }
 
   setCity(city: CityState, overlay: Overlay = 'none', showLand = false): void {
@@ -137,7 +139,9 @@ export class CityRenderer {
 
   /** Advances animations; call every frame with elapsed seconds. */
   tick(dt: number): void {
-    if (!this.city || !this.animating) return;
+    if (!this.city) return;
+    this.updateSmoke(Math.min(dt, 0.1));
+    if (!this.animating) return;
     let moving = false;
     for (const i of this.drawOrder) {
       const target = this.targetHeight(i);
@@ -227,6 +231,23 @@ export class CityRenderer {
           .fill({ color: COLORS.buyable, alpha: 0.12 })
           .stroke({ color: COLORS.buyable, width: 2, alpha: 0.8 });
       }
+    }
+  }
+
+  /** Industrial chimneys puff smoke proportional to their density. */
+  private updateSmoke(dt: number): void {
+    for (const [i, info] of this.buildingInfo) {
+      const tile = this.city!.tiles[i];
+      if (!info.chimney || tile.kind !== 'zone' || tile.density === 0) continue;
+      if (this.particles.length < 400 && Math.random() < dt * tile.density * 0.9) {
+        this.particles.push({ ...info.chimney, age: 0, life: 2.5 + Math.random() * 1.5, drift: 4 + Math.random() * 6 });
+      }
+    }
+    const g = this.smoke.clear();
+    this.particles = this.particles.filter((p) => (p.age += dt) < p.life);
+    for (const p of this.particles) {
+      const t = p.age / p.life;
+      g.circle(p.x + p.drift * p.age, p.y - 16 * p.age, 2 + t * 5).fill({ color: COLORS.smoke, alpha: (1 - t) * 0.45 });
     }
   }
 }
