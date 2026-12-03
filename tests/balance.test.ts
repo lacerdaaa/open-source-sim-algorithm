@@ -27,3 +27,11 @@ describe('balance: land pacing', () => {
     expect(months).toBeLessThanOrEqual(24);
   });
 });
+
+describe('balance: layout matters', () => {
+  it('a planned layout houses more people than homes next to industry', () => {
+    const planned = runTimeline(SCENARIOS.plannedTown(1), 60).at(-1)!;
+    const starter = runTimeline(SCENARIOS.starterTown(1), 60).at(-1)!;
+    expect(planned.population).toBeGreaterThan(starter.population);
+  });
+});
