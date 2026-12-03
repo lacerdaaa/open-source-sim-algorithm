@@ -38,6 +38,9 @@ export const TAX_BASE_PER_JOB = 30;
 /** Residential tax base multiplier is this plus land value / 100. */
 export const RESIDENTIAL_TAX_LAND_VALUE_FLOOR = 0.5;
 export const UPKEEP = { road: 2, building: 1 } as const;
+/** City administration cost per resident, growing with city size. */
+export const ADMIN_COST_PER_RESIDENT = 0.5;
+export const ADMIN_COST_SCALE = 2_000;
 export const LOAN_INTEREST = 0.01;
 export const SURPLUS_REPAYMENT_SHARE = 0.5;
 export const DEBT_LIMIT_BASE = 5_000;
