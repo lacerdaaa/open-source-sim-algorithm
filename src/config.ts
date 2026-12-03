@@ -52,6 +52,7 @@ export const BASE_APPROVAL = 60;
 export const APPROVAL_PER_TAX_POINT = 4;
 export const APPROVAL_PER_CONDITION_POINT = 0.5;
 export const APPROVAL_UNEMPLOYMENT_WEIGHT = 40;
+export const APPROVAL_POLLUTION_WEIGHT = 0.4;
 export const APPROVAL_SMOOTHING = 0.2;
 export const LOW_APPROVAL = 20;
 
