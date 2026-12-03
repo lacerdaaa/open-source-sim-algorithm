@@ -44,6 +44,13 @@ describe('simulateMonth', () => {
     expect(Math.max(...state.pollution)).toBeGreaterThan(0);
   });
 
+  it('refreshes land value from commerce', () => {
+    const city = smallCity();
+    setTile(city, ENTRY.x + 2, ENTRY.y + 1, zone('C', 2));
+    const { state } = simulateMonth(city);
+    expect(Math.max(...state.landValue)).toBeGreaterThan(state.landValue[0]);
+  });
+
   it('does nothing after game over', () => {
     const city = createCity();
     city.gameOver = true;

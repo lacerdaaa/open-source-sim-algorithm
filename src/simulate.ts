@@ -8,6 +8,7 @@ import { decayInfrastructure } from './systems/decay';
 import { checkDefeat } from './systems/defeat';
 import { settleBudget } from './systems/economy';
 import { checkGoals } from './systems/goals';
+import { updateLandValue } from './systems/landValue';
 import { growZones } from './systems/growth';
 import { maintainInfrastructure } from './systems/maintenance';
 import { updatePollution } from './systems/pollution';
@@ -28,6 +29,7 @@ export function simulateMonth(input: CityState): MonthResult {
 
   updateRoadAccess(state);
   updatePollution(state);
+  updateLandValue(state);
   updateDemand(state);
   growZones(state, rng);
   abandonZones(state, rng);
