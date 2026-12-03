@@ -10,6 +10,7 @@ import { settleBudget } from './systems/economy';
 import { checkGoals } from './systems/goals';
 import { growZones } from './systems/growth';
 import { maintainInfrastructure } from './systems/maintenance';
+import { updatePollution } from './systems/pollution';
 import type { CityState, SimEvent } from './types';
 
 export interface MonthResult {
@@ -26,6 +27,7 @@ export function simulateMonth(input: CityState): MonthResult {
   state.month += 1;
 
   updateRoadAccess(state);
+  updatePollution(state);
   updateDemand(state);
   growZones(state, rng);
   abandonZones(state, rng);
