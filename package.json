@@ -1,0 +1,17 @@
+{
+  "name": "city-sim",
+  "version": "0.1.0",
+  "description": "Turn-based city simulation engine",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "author": "lacerdaaa",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
