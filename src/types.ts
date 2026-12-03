@@ -48,6 +48,8 @@ export interface CityState {
   roadAccess: boolean[];
   /** Pollution per tile, from 0 to 100. */
   pollution: number[];
+  /** Land value per tile, from 0 to 100. */
+  landValue: number[];
   ownedChunks: boolean[];
   chunkPermits: number;
   cash: number;
