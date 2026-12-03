@@ -14,8 +14,14 @@ export interface InputHandlers {
   camera(camera: Camera): void;
 }
 
+export interface InputController {
+  detach(): void;
+  getCamera(): Camera;
+  setCamera(camera: Camera): void;
+}
+
 /** Wires mouse input on a canvas: right/middle drag pans, wheel zooms, left drag uses tools. */
-export function attachInput(canvas: HTMLCanvasElement, initial: Camera, handlers: InputHandlers): () => void {
+export function attachInput(canvas: HTMLCanvasElement, initial: Camera, handlers: InputHandlers): InputController {
   let camera = initial;
   let panning: { x: number; y: number } | null = null;
   let dragStart: Point | null = null;
@@ -80,7 +86,7 @@ export function attachInput(canvas: HTMLCanvasElement, initial: Camera, handlers
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('contextmenu', onContext);
-  return () => {
+  const detach = () => {
     canvas.removeEventListener('pointerdown', onDown);
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerup', onUp);
@@ -88,4 +94,5 @@ export function attachInput(canvas: HTMLCanvasElement, initial: Camera, handlers
     canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('contextmenu', onContext);
   };
+  return { detach, getCamera: () => camera, setCamera };
 }

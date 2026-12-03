@@ -42,7 +42,7 @@ export function MapView() {
           const { tool } = store.getState();
           renderer.setPreview(dragging, TOOL_COLORS[tool], hover, tool === 'land');
         };
-        detachInput = attachInput(app.canvas, camera, {
+        const input = attachInput(app.canvas, camera, {
           camera: applyCamera,
           leftPans: () => store.getState().tool === 'inspect',
           hover: (tile) => {
@@ -59,6 +59,8 @@ export function MapView() {
             refreshPreview();
           },
         });
+
+        detachInput = input.detach;
 
         app.ticker.add((ticker) => renderer.tick(ticker.deltaMS / 1000));
 
