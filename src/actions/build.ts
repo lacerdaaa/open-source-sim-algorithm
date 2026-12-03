@@ -26,6 +26,7 @@ export function paintZone(state: CityState, x: number, y: number, zone: Zone): A
 }
 
 export function bulldoze(state: CityState, x: number, y: number): ActionResult {
+  if (x === state.entry.x && y === state.entry.y) return { ok: false, reason: 'highway-entry' };
   if (isOwnedTile(state, x, y) && isEmpty(state, x, y)) return { ok: false, reason: 'already-empty' };
   return placeTile(state, x, y, { kind: 'empty' }, COST.bulldoze);
 }

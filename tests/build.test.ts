@@ -47,6 +47,14 @@ describe('build actions', () => {
     expect(result.ok && tileAt(result.state, ORIGIN, ORIGIN).kind).toBe('empty');
   });
 
+  it('rejects bulldozing the highway entry', () => {
+    const city = createCity();
+    expect(bulldoze(city, city.entry.x, city.entry.y)).toEqual({
+      ok: false,
+      reason: 'highway-entry',
+    });
+  });
+
   it('rejects bulldozing an empty tile', () => {
     expect(bulldoze(createCity(), ORIGIN, ORIGIN)).toEqual({ ok: false, reason: 'already-empty' });
   });
