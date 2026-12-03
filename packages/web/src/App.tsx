@@ -5,6 +5,7 @@ import { DemandBars } from './ui/DemandBars';
 import { EventModal } from './ui/EventModal';
 import { OverlayPicker } from './ui/OverlayPicker';
 import { PolicyPanel } from './ui/PolicyPanel';
+import { StartTip } from './ui/StartTip';
 import { TimeControls } from './ui/TimeControls';
 import { ToastView } from './ui/ToastView';
 import { Toolbar } from './ui/Toolbar';
@@ -22,6 +23,7 @@ export function App({ store }: { store: GameStore }) {
         <DemandBars />
         <TimeControls />
       </div>
+      <StartTip />
       <ToastView />
       <EventModal />
     </GameContext.Provider>

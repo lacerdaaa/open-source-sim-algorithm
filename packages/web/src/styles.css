@@ -362,3 +362,24 @@ body,
     transform: translate(-50%, 8px);
   }
 }
+
+.tip {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cfcac0;
+}
+
+.tip strong {
+  color: #ece9e2;
+}
+
+.tip ol {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
