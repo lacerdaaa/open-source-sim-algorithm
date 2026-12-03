@@ -5,6 +5,11 @@ export type Tile =
   | { kind: 'road'; condition: number }
   | { kind: 'zone'; zone: Zone; density: number; condition: number };
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
 export type ZoneRecord<T> = Record<Zone, T>;
 
 /** Tax rate per sector, from 0 to MAX_TAX. */
