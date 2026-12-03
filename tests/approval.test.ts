@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createCity } from '../src/state';
-import { targetApproval, unemploymentRate, updateApproval } from '../src/systems/approval';
+import { createCity, tileIndex } from '../src/state';
+import {
+  pollutionExposure,
+  targetApproval,
+  unemploymentRate,
+  updateApproval,
+} from '../src/systems/approval';
 import { computeStats } from '../src/systems/demand';
 import { ORIGIN, road, setTile, zone } from './helpers';
 
@@ -27,6 +32,24 @@ describe('targetApproval', () => {
     computeStats(city);
     expect(unemploymentRate(city)).toBe(1);
     expect(targetApproval(city)).toBeLessThan(baseline);
+  });
+});
+
+describe('pollutionExposure', () => {
+  it('weights pollution by where residents live', () => {
+    const city = createCity();
+    setTile(city, ORIGIN, ORIGIN, zone('R', 3));
+    setTile(city, ORIGIN + 5, ORIGIN, zone('R', 1));
+    city.pollution[tileIndex(ORIGIN, ORIGIN)] = 40;
+    expect(pollutionExposure(city)).toBe(30);
+  });
+
+  it('lowers approval', () => {
+    const city = createCity();
+    setTile(city, ORIGIN, ORIGIN, zone('R', 1));
+    const clean = targetApproval(city);
+    city.pollution.fill(80);
+    expect(targetApproval(city)).toBeLessThan(clean);
   });
 });
 

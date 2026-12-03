@@ -1,6 +1,7 @@
 import {
   APPROVAL_PER_CONDITION_POINT,
   APPROVAL_PER_TAX_POINT,
+  APPROVAL_POLLUTION_WEIGHT,
   APPROVAL_SMOOTHING,
   APPROVAL_UNEMPLOYMENT_WEIGHT,
   BASE_APPROVAL,
@@ -21,6 +22,18 @@ function averageCondition(state: CityState): number | null {
   return count === 0 ? null : total / count;
 }
 
+/** Average pollution breathed by residents, weighted by density. */
+export function pollutionExposure(state: CityState): number {
+  let total = 0;
+  let weight = 0;
+  state.tiles.forEach((tile, i) => {
+    if (tile.kind !== 'zone' || tile.zone !== 'R' || tile.density === 0) return;
+    total += state.pollution[i] * tile.density;
+    weight += tile.density;
+  });
+  return weight === 0 ? 0 : total / weight;
+}
+
 export function unemploymentRate(state: CityState): number {
   const workers = state.stats.population * WORKFORCE_RATE;
   if (workers === 0) return 0;
@@ -28,7 +41,7 @@ export function unemploymentRate(state: CityState): number {
   return Math.max(0, workers - jobs) / workers;
 }
 
-/** Where approval is heading, driven by taxes, infrastructure and jobs. */
+/** Where approval is heading, driven by taxes, infrastructure, jobs and pollution. */
 export function targetApproval(state: CityState): number {
   const { R, C, I } = state.taxes;
   const averageTaxPoints = ((R + C + I) / 3 - NEUTRAL_TAX) * 100;
@@ -38,7 +51,8 @@ export function targetApproval(state: CityState): number {
     BASE_APPROVAL -
     averageTaxPoints * APPROVAL_PER_TAX_POINT +
     (condition === null ? 0 : (condition - 50) * APPROVAL_PER_CONDITION_POINT) -
-    unemploymentRate(state) * APPROVAL_UNEMPLOYMENT_WEIGHT;
+    unemploymentRate(state) * APPROVAL_UNEMPLOYMENT_WEIGHT -
+    pollutionExposure(state) * APPROVAL_POLLUTION_WEIGHT;
 
   return Math.min(100, Math.max(0, target));
 }
