@@ -4,12 +4,15 @@ import type { Point } from '@city-sim/engine';
 export function lPath(a: Point, b: Point): Point[] {
   const points: Point[] = [];
   const sx = Math.sign(b.x - a.x);
-  const sy = Math.sign(b.y - a.y);
-  for (let x = a.x; x !== b.x + sx || (sx === 0 && x === a.x && points.length === 0); x += sx || 1) {
+  for (let x = a.x; ; x += sx) {
     points.push({ x, y: a.y });
-    if (sx === 0) break;
+    if (x === b.x) break;
   }
-  for (let y = a.y + sy; sy !== 0 && y !== b.y + sy; y += sy) points.push({ x: b.x, y });
+  const sy = Math.sign(b.y - a.y);
+  for (let y = a.y; y !== b.y; ) {
+    y += sy;
+    points.push({ x: b.x, y });
+  }
   return points;
 }
 
