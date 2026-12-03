@@ -57,9 +57,12 @@ export function createCity(seed = 1): CityState {
     y: center * CHUNK_SIZE + ENTRY_OFFSET.y,
   };
 
+  const tiles = Array.from({ length: tileCount }, (): Tile => ({ kind: 'empty' }));
+  tiles[tileIndex(entry.x, entry.y)] = { kind: 'road', condition: 100 };
+
   return {
     month: 0,
-    tiles: Array.from({ length: tileCount }, (): Tile => ({ kind: 'empty' })),
+    tiles,
     entry,
     roadAccess: new Array<boolean>(tileCount).fill(false),
     ownedChunks,

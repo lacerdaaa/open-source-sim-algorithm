@@ -14,7 +14,7 @@ describe('createCity', () => {
   it('creates an empty world with starting cash', () => {
     const city = createCity();
     expect(city.tiles).toHaveLength(WORLD_SIZE * WORLD_SIZE);
-    expect(city.tiles.every((t) => t.kind === 'empty')).toBe(true);
+    expect(city.tiles.filter((t) => t.kind !== 'empty')).toHaveLength(1);
     expect(city.cash).toBe(STARTING_CASH);
     expect(city.month).toBe(0);
   });
@@ -22,6 +22,7 @@ describe('createCity', () => {
   it('places the highway entry inside the starting chunk', () => {
     const city = createCity();
     expect(isOwnedTile(city, city.entry.x, city.entry.y)).toBe(true);
+    expect(city.tiles[tileIndex(city.entry.x, city.entry.y)].kind).toBe('road');
   });
 
   it('owns only the center chunk', () => {
