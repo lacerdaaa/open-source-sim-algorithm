@@ -525,39 +525,33 @@ If a tuning change breaks the intended game feel, CI goes red.
 ## Project structure
 
 ```
-src/
-├── config.ts               # every tunable number
-├── types.ts                # Tile, CityState, SimEvent, ActionResult…
-├── state.ts                # createCity, grid & chunk helpers
-├── rng.ts                  # seeded Mulberry32
-├── fields.ts               # spreadField: radial influence with falloff
-├── simulate.ts             # simulateMonth: the tick pipeline
-├── advance.ts              # multi-month advance with interruptions
-├── systems/
-│   ├── connectivity.ts     # BFS from the highway entry
-│   ├── pollution.ts
-│   ├── landValue.ts
-│   ├── demand.ts           # population, jobs, RCI demand
-│   ├── desirability.ts     # per-sector appeal + density caps
-│   ├── growth.ts
-│   ├── abandonment.ts
-│   ├── decay.ts
-│   ├── maintenance.ts
-│   ├── collapse.ts
-│   ├── economy.ts          # income, expenses, loans, debt limit
-│   ├── approval.ts
-│   ├── goals.ts
-│   └── defeat.ts
-├── actions/
-│   ├── build.ts            # buildRoad, paintZone, bulldoze
-│   ├── policy.ts           # setTaxes, setBudget
-│   └── land.ts             # buyChunk, chunkCost
-└── balance/
-    ├── scenarios.ts        # reference cities
-    └── timeline.ts         # month-by-month metrics
-scripts/
-└── balance-report.ts       # npm run balance
-tests/                      # one test file per system + balance + integration
+packages/
+├── engine/
+│   ├── src/
+│   │   ├── config.ts           # every tunable number
+│   │   ├── types.ts            # Tile, CityState, SimEvent, ActionResult…
+│   │   ├── state.ts            # createCity, cloneCity, grid & chunk helpers
+│   │   ├── rng.ts              # seeded Mulberry32
+│   │   ├── fields.ts           # spreadField: radial influence with falloff
+│   │   ├── simulate.ts         # simulateMonth: the tick pipeline
+│   │   ├── advance.ts          # multi-month advance with interruptions
+│   │   ├── index.ts            # public api
+│   │   ├── systems/            # connectivity, pollution, landValue, demand, growth…
+│   │   ├── actions/            # build, policy, land
+│   │   └── balance/            # reference scenarios + timeline metrics
+│   ├── scripts/balance-report.ts
+│   └── tests/
+└── web/
+    ├── src/
+    │   ├── iso/projection.ts   # tile ↔ screen math
+    │   ├── render/             # CityRenderer, buildings, camera, input, overlays
+    │   ├── game/               # store, tools, drag shapes
+    │   ├── components/MapView.tsx
+    │   └── ui/                 # top bar, toolbar, policy panel, RCI, events…
+    └── tests/
+docs/
+├── auto-balancer-plan.md
+└── screenshot.png
 ```
 
 ---
