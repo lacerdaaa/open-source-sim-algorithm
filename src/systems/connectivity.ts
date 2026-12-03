@@ -29,7 +29,8 @@ export function reachableRoads(state: CityState): boolean[] {
 export function updateRoadAccess(state: CityState): void {
   const reached = reachableRoads(state);
   forEachTile(state, (tile, x, y, i) => {
-    state.roadAccess[i] =
-      tile.kind === 'zone' && neighbors4(x, y).some(([nx, ny]) => reached[tileIndex(nx, ny)]);
+    state.roadAccess[i] = false;
+    if (tile.kind !== 'zone') return;
+    state.roadAccess[i] = neighbors4(x, y).some(([nx, ny]) => reached[tileIndex(nx, ny)]);
   });
 }
