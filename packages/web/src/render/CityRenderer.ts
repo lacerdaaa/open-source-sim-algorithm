@@ -38,6 +38,7 @@ export class CityRenderer {
       this.drawBuildings();
     }
     if (overlayChanged) this.drawOverlay();
+    this.buildings.alpha = overlay === 'none' ? 1 : 0.3;
   }
 
   private drawGround(): void {
