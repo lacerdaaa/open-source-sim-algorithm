@@ -153,6 +153,7 @@ export class CityRenderer {
     }
     if (!hover) return;
     if (chunk) {
+      if (this.city && isOwnedTile(this.city, hover.x, hover.y)) return;
       const cx = Math.floor(hover.x / CHUNK_SIZE) * CHUNK_SIZE;
       const cy = Math.floor(hover.y / CHUNK_SIZE) * CHUNK_SIZE;
       for (let y = cy; y < cy + CHUNK_SIZE; y++) {
