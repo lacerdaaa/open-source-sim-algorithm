@@ -534,3 +534,22 @@ Want a different game feel? These are the knobs that matter most:
 Workflow: change a number → `npm run balance` → check the tables → `npm test`. The balance tests will tell you if you broke a core promise of the game.
 
 > Treat the scenarios as a way to catch **2× and 10× mistakes**, not to pick final values. Real players play differently from scripted cities, so playtest with people who aren't you.
+
+---
+
+## Roadmap
+
+- [ ] **Late-game sink:** expensive landmark projects (stadium, metro) so cash doesn't pile up once all land is bought
+- [ ] **Services:** power, water, police and health, each with coverage fields that feed desirability
+- [ ] **Traffic:** road load from commuting, with congestion reducing land value
+- [ ] **Parks:** cheap land value boosters
+- [ ] **Commute distance:** jobs only count if reachable within N road tiles
+- [ ] **Events:** fires, floods, elections
+- [ ] **UI:** canvas renderer + advance 1/3/12 months controls
+- [ ] **Performance:** recompute heavy fields every N months on big maps
+
+---
+
+## License
+
+MIT
