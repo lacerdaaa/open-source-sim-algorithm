@@ -1,5 +1,6 @@
 import { Application } from 'pixi.js';
 import { useEffect, useRef } from 'react';
+import { cityFocus } from '../game/focus';
 import { tileCenter } from '../iso/projection';
 import { centerOn, keepCenterOnResize } from '../render/camera';
 import { CityRenderer } from '../render/CityRenderer';
@@ -27,9 +28,12 @@ export function MapView() {
         element.appendChild(app.canvas);
         app.stage.addChild(renderer.world);
 
-        const { entry } = store.getState().city;
-        const focus = tileCenter(entry.x + 3, entry.y);
-        const camera = centerOn(focus.x, focus.y, app.screen.width, app.screen.height, 1.2);
+        const cameraOnCity = (zoom: number) => {
+          const tile = cityFocus(store.getState().city);
+          const focus = tileCenter(tile.x, tile.y);
+          return centerOn(focus.x, focus.y, app.screen.width, app.screen.height, zoom);
+        };
+        const camera = cameraOnCity(1.2);
         const applyCamera = (c: typeof camera) => {
           renderer.world.position.set(c.x, c.y);
           renderer.world.scale.set(c.zoom);
@@ -71,8 +75,14 @@ export function MapView() {
 
         app.ticker.add((ticker) => renderer.tick(ticker.deltaMS / 1000));
 
+        let centerRequest = store.getState().centerRequest;
         const sync = () => {
           const { city, overlay, tool } = store.getState();
+          if (store.getState().centerRequest !== centerRequest) {
+            centerRequest = store.getState().centerRequest;
+            const next = cameraOnCity(input.getCamera().zoom);
+            input.setCamera(next);
+          }
           renderer.setCity(city, overlay, tool === 'land');
         };
         sync();
