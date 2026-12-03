@@ -2,6 +2,8 @@
 
 **A deterministic, turn-based city simulation engine written in TypeScript, with an isometric web client.**
 
+**[▶ Play in the browser](https://lacerdaaa.github.io/open-source-sim-algorithm/)**
+
 ![Isometric client](docs/screenshot.png)
 
 Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is the *brain* of a city-builder: no rendering, no UI, just the rules that decide where people move in, where shops open, when a street crumbles, and when the mayor gets impeached.
@@ -113,6 +115,10 @@ The web client is a thin layer over the engine: it keeps a `CityState` in a tiny
 - **Layers:** ground → roads and lots → data overlay → buyable land → buildings → smoke → tool preview.
 - **Overlays:** pollution, land value and road access are drawn straight from the engine's per-tile layers.
 - **Animation:** building heights ease toward their target when a zone grows or empties, and chimneys puff smoke at a rate tied to density.
+
+**Deploy**
+
+Every push to `main` runs [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): typecheck, tests, build, then publish `packages/web/dist` to GitHub Pages. The build uses a relative base path, so it works under `/<repo>/`.
 
 **Builds**
 
