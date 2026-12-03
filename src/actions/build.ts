@@ -1,12 +1,12 @@
 import { COST } from '../config';
-import { isOwnedTile, tileIndex } from '../state';
+import { cloneCity, isOwnedTile, tileIndex } from '../state';
 import type { ActionResult, CityState, Tile, Zone } from '../types';
 
 function placeTile(state: CityState, x: number, y: number, tile: Tile, cost: number): ActionResult {
   if (state.gameOver) return { ok: false, reason: 'game-over' };
   if (!isOwnedTile(state, x, y)) return { ok: false, reason: 'not-owned' };
   if (state.cash < cost) return { ok: false, reason: 'insufficient-funds' };
-  const next = structuredClone(state);
+  const next = cloneCity(state);
   next.tiles[tileIndex(x, y)] = tile;
   next.cash -= cost;
   return { ok: true, state: next };
