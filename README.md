@@ -102,6 +102,7 @@ The web client is a thin layer over the engine: it keeps a `CityState` in a tiny
 | Right / middle drag | Pan |
 | Wheel | Zoom toward the cursor |
 | `Space` / `Shift + Space` | Advance 1 month / 12 months |
+| `H` | Center the camera on the city |
 | `Esc` | Back to pan |
 
 **How it renders**

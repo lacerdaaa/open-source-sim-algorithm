@@ -14,7 +14,7 @@ export function StartTip() {
         <li>Paint <strong>homes</strong> (3), <strong>shops</strong> (4) and <strong>industry</strong> (5) along it. Keep industry away from homes: smog drives people out.</li>
         <li>Press <strong>Space</strong> to advance a month (Shift + Space for a year).</li>
       </ol>
-      Right-drag to pan, scroll to zoom. Hit population goals to unlock new land.
+      Right-drag to pan, scroll to zoom, H to recenter. Hit population goals to unlock new land.
       <div style={{ textAlign: 'right', marginTop: 8 }}>
         <button className="btn" onClick={() => setDismissed(true)}>
           Got it
