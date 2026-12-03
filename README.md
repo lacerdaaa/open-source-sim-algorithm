@@ -9,20 +9,30 @@ Turn-based city simulation engine. Pure TypeScript, no UI, deterministic (seeded
 - **Map:** 8x8 chunks of 8x8 tiles. The city starts with the center chunk and
   buys adjacent chunks with permits unlocked by population goals. Each chunk
   costs twice as much as the previous one.
+- **Highway entry:** every city starts with a highway tile. Zones only grow when
+  they touch a road connected to it (roads below 20% condition break the path).
 - **Zones:** the player paints R/C/I zones; buildings grow on their own when the
-  zone touches a usable road and its sector has demand.
+  zone has road access, its sector has demand and the tile is desirable.
+- **Pollution:** occupied industry pollutes a radius around it.
+- **Land value:** base 30, raised by nearby commerce and established
+  neighborhoods, lowered by pollution. Homes and shops need land value 35 to
+  reach density 2 and 60 to reach density 3.
+- **Desirability:** homes follow land value and avoid pollution, shops follow
+  land value with a floor, industry prefers cheap land.
 - **Losing:** impeachment after 6 consecutive months over the debt limit or
   below 20% approval (warning at month 3).
 
 ## Monthly tick
 
-1. Road access (roads below 20% condition stop working)
-2. Population, jobs and RCI demand
-3. Growth (demand > 0.1) and abandonment (demand < -0.3, no access or poor condition)
-4. Decay, maintenance and collapse of ruined buildings
-5. Budget: taxes minus upkeep and interest; shortfalls become debt
-6. Approval: drifts toward a target driven by taxes, condition and unemployment
-7. Goals and defeat checks
+1. Road access through the network connected to the highway entry
+2. Pollution and land value fields
+3. Population, jobs and RCI demand
+4. Growth (demand > 0.1 and desirability >= 0.25, up to the land value cap) and
+   abandonment (demand < -0.3, no access, poor condition, undesirable or over the cap)
+5. Decay, maintenance and collapse of ruined buildings
+6. Budget: taxes minus upkeep and interest; shortfalls become debt
+7. Approval: drifts toward a target driven by taxes, condition, unemployment and pollution
+8. Goals and defeat checks
 
 All tuning values live in `src/config.ts`.
 
