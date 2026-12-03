@@ -64,3 +64,6 @@ export const POLLUTION_RADIUS = 3;
 
 // Land value (0 to 100)
 export const LAND_VALUE_BASE = 30;
+export const LAND_VALUE_PER_COMMERCE_DENSITY = 8;
+export const LAND_VALUE_COMMERCE_RADIUS = 4;
+export const LAND_VALUE_COMMERCE_CAP = 30;
