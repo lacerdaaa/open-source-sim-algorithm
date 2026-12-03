@@ -12,3 +12,62 @@ body,
   color: #ece9e2;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
+
+.panel {
+  background: rgba(24, 26, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  user-select: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px;
+  min-width: 86px;
+}
+
+.stat + .stat {
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #9a978f;
+  letter-spacing: 0.02em;
+}
+
+.stat-value {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-sub {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.good {
+  color: #8fd16a;
+}
+
+.bad {
+  color: #ff7b72;
+}
+
+.warn {
+  color: #ffd166;
+}
