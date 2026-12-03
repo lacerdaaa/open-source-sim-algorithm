@@ -15,7 +15,7 @@ Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is t
 
 - **Pure & deterministic:** same seed + same actions = same city, every time.
 - **Immutable state:** every action and every month returns a brand-new state, which makes undo, replays and save files trivial.
-- **Data-driven:** every number that shapes the game lives in one file, [`src/config.ts`](src/config.ts).
+- **Data-driven:** every number that shapes the game lives in one file, [`packages/engine/src/config.ts`](packages/engine/src/config.ts).
 - **Balance-tested:** the intended gameplay outcomes ("sprawl goes broke", "layout matters") are locked in by automated tests.
 
 ---
@@ -157,7 +157,7 @@ flowchart TD
     N --> O{events?}
 ```
 
-Each step is a small pure-ish function in [`src/systems/`](src/systems). They mutate only the cloned state they receive, so they're trivial to unit test in isolation.
+Each step is a small pure-ish function in [`packages/engine/src/systems/`](packages/engine/src/systems). They mutate only the cloned state they receive, so they're trivial to unit test in isolation.
 
 ### Advancing multiple months
 
@@ -424,7 +424,7 @@ The target band is **8–24 months** for a healthy town. Below that, expansion i
 
 ### Reference scenarios
 
-[`src/balance/scenarios.ts`](src/balance/scenarios.ts) builds five reference cities using the real player actions, so construction costs count. [`src/balance/timeline.ts`](src/balance/timeline.ts) plays them month by month. Current results (`npm run balance`):
+[`packages/engine/src/balance/scenarios.ts`](packages/engine/src/balance/scenarios.ts) builds five reference cities using the real player actions, so construction costs count. [`packages/engine/src/balance/timeline.ts`](packages/engine/src/balance/timeline.ts) plays them month by month. Current results (`npm run balance`):
 
 | Scenario | What it is | Outcome |
 | --- | --- | --- |
@@ -436,7 +436,7 @@ The target band is **8–24 months** for a healthy town. Below that, expansion i
 
 ### Balance tests
 
-These outcomes aren't just documented, they're **asserted** in [`tests/balance.test.ts`](tests/balance.test.ts):
+These outcomes aren't just documented, they're **asserted** in [`tests/balance.test.ts`](packages/engine/tests/balance.test.ts):
 
 - the starter town survives 5 years and hits its first goal within 18 months
 - buying a chunk takes 8–24 months of income
@@ -468,11 +468,11 @@ If a tuning change breaks the intended game feel, CI goes red.
 
 **Turn-based, no frame time.** A month is the atomic unit. Nothing depends on wall-clock time or frame rate. "Advance 12 months" is literally a loop.
 
-**Small systems, fixed order.** Each concern (connectivity, pollution, demand, …) is one file with one job. The tick in [`src/simulate.ts`](src/simulate.ts) is a readable list of calls, and reordering or adding a system is a one-line change.
+**Small systems, fixed order.** Each concern (connectivity, pollution, demand, …) is one file with one job. The tick in [`packages/engine/src/simulate.ts`](packages/engine/src/simulate.ts) is a readable list of calls, and reordering or adding a system is a one-line change.
 
 **Errors as data.** Actions return `{ ok: false, reason }` instead of throwing, so a UI can show "Not enough money" without try/catch.
 
-**Config over code.** Every tunable number lives in [`src/config.ts`](src/config.ts). Tests reference those constants instead of hard-coding values, so tuning rarely breaks unit tests. The balance tests catch the cases where it should.
+**Config over code.** Every tunable number lives in [`packages/engine/src/config.ts`](packages/engine/src/config.ts). Tests reference those constants instead of hard-coding values, so tuning rarely breaks unit tests. The balance tests catch the cases where it should.
 
 ---
 
