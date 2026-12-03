@@ -58,3 +58,11 @@ describe('balance: failure modes', () => {
     expect(Math.max(...timeline.map((m) => m.population))).toBe(0);
   });
 });
+
+describe('balance: seed robustness', () => {
+  it.each([2, 3, 4, 5, 6])('starter town survives with seed %i', (seed) => {
+    const end = runTimeline(SCENARIOS.starterTown(seed), 60).at(-1)!;
+    expect(end.gameOver).toBe(false);
+    expect(end.population).toBeGreaterThan(0);
+  });
+});
