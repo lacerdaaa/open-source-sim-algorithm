@@ -1,6 +1,8 @@
 # 🏙️ open-source-sim-algorithm
 
-**A deterministic, turn-based city simulation engine written in TypeScript.**
+**A deterministic, turn-based city simulation engine written in TypeScript, with an isometric web client.**
+
+![Isometric client](docs/screenshot.png)
 
 Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is the *brain* of a city-builder: no rendering, no UI, just the rules that decide where people move in, where shops open, when a street crumbles, and when the mayor gets impeached.
 
@@ -17,12 +19,14 @@ Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is t
 - **Immutable state:** every action and every month returns a brand-new state, which makes undo, replays and save files trivial.
 - **Data-driven:** every number that shapes the game lives in one file, [`packages/engine/src/config.ts`](packages/engine/src/config.ts).
 - **Balance-tested:** the intended gameplay outcomes ("sprawl goes broke", "layout matters") are locked in by automated tests.
+- **Playable:** an isometric PixiJS + React client lives in [`packages/web`](packages/web).
 
 ---
 
 ## Table of contents
 
 1. [Quick start](#quick-start)
+1. [Isometric client](#isometric-client)
 2. [The game in one minute](#the-game-in-one-minute)
 3. [World model](#world-model)
 4. [The monthly tick](#the-monthly-tick)
@@ -39,10 +43,18 @@ Paint zones, lay roads, set taxes, and watch a town grow, or rot. This repo is t
 
 ```sh
 npm install
-npm test            # 137 tests, including balance scenarios
+npm test            # engine + web tests, including balance scenarios
 npm run typecheck
 npm run balance     # prints how each reference city evolves over time
+npm run dev -w @city-sim/web   # play in the browser at localhost:5173
 ```
+
+The repo is an npm workspaces monorepo:
+
+| Package | What it is |
+| --- | --- |
+| [`packages/engine`](packages/engine) | The simulation: pure TypeScript, no DOM |
+| [`packages/web`](packages/web) | Isometric client: React for the HUD, PixiJS (WebGL) for the map |
 
 ### Using the engine
 
@@ -74,6 +86,40 @@ console.log(state.stats.population, events, monthsSimulated);
 
 Available actions: `buildRoad`, `paintZone`, `bulldoze`, `setTaxes`, `setBudget`, `buyChunk`.
 Failures come back as data (`not-owned`, `occupied`, `insufficient-funds`, `no-permit`, …), never as exceptions.
+
+---
+
+## Isometric client
+
+The web client is a thin layer over the engine: it keeps a `CityState` in a tiny store, calls engine actions, and draws whatever state comes back.
+
+**Controls**
+
+| Input | Action |
+| --- | --- |
+| `1`–`7` | Pan, road, residential, commercial, industrial, bulldoze, buy land |
+| Left drag | Use the tool: roads follow an L path, zones and bulldozing fill a rectangle |
+| Right / middle drag | Pan |
+| Wheel | Zoom toward the cursor |
+| `Space` / `Shift + Space` | Advance 1 month / 12 months |
+| `Esc` | Back to pan |
+
+**How it renders**
+
+- **Projection:** 2:1 isometric diamonds (64 × 32 px). `tileToScreen` and its inverse `screenToTile` are plain math with unit tests, which also handles mouse picking.
+- **Procedural buildings:** no sprites. Each building is an extruded diamond (a *prism*) with three shaded faces. Height comes from density, footprint varies with a per-tile hash, homes get pitched roofs, towers get window bands, and factories get chimneys.
+- **Painter's algorithm:** buildings are sorted by `x + y` so the ones in front are drawn last.
+- **Layers:** ground → roads and lots → data overlay → buyable land → buildings → smoke → tool preview.
+- **Overlays:** pollution, land value and road access are drawn straight from the engine's per-tile layers.
+- **Animation:** building heights ease toward their target when a zone grows or empties, and chimneys puff smoke at a rate tied to density.
+
+**Builds**
+
+```sh
+npm run build -w @city-sim/web            # regular static build
+npm run build:single -w @city-sim/web     # one self-contained index.html
+npm run build:artifact -w @city-sim/web   # one index.html, libraries from a CDN via an import map
+```
 
 ---
 
@@ -545,7 +591,10 @@ Workflow: change a number → `npm run balance` → check the tables → `npm te
 - [ ] **Parks:** cheap land value boosters
 - [ ] **Commute distance:** jobs only count if reachable within N road tiles
 - [ ] **Events:** fires, floods, elections
-- [ ] **UI:** canvas renderer + advance 1/3/12 months controls
+- [x] **UI:** isometric renderer, tools, HUD, overlays, events
+- [ ] **Genetic auto-balancer:** see [`docs/auto-balancer-plan.md`](docs/auto-balancer-plan.md)
+- [ ] **Save / load** to local storage
+- [ ] **Camera rotation** in 90° steps
 - [ ] **Performance:** recompute heavy fields every N months on big maps
 
 ---
