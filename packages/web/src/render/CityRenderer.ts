@@ -1,18 +1,23 @@
 import { type CityState, isOwnedTile, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
 import { Container, Graphics } from 'pixi.js';
-import { TILE_H, tileToScreen } from '../iso/projection';
+import { depthOf, TILE_H, tileToScreen } from '../iso/projection';
 import { fillDiamond } from './draw';
-import { COLORS, ZONE_COLORS } from './palette';
+import { type BuildingInfo, drawBuilding, tileHash } from './buildings';
+import { COLORS, HEIGHT_PER_DENSITY, ZONE_COLORS } from './palette';
 
 /** Draws a city in isometric projection. Holds no game state of its own. */
 export class CityRenderer {
   readonly world = new Container();
   private readonly ground = new Graphics();
   private readonly surface = new Graphics();
+  private readonly buildings = new Graphics();
+  /** Building tiles sorted back to front. */
+  private drawOrder: number[] = [];
+  protected buildingInfo = new Map<number, BuildingInfo>();
   private city: CityState | null = null;
 
   constructor() {
-    this.world.addChild(this.ground, this.surface);
+    this.world.addChild(this.ground, this.surface, this.buildings);
   }
 
   setCity(city: CityState): void {
@@ -20,7 +25,11 @@ export class CityRenderer {
     const tilesChanged = !this.city || this.city.tiles !== city.tiles;
     this.city = city;
     if (groundChanged) this.drawGround();
-    if (tilesChanged) this.drawSurface();
+    if (tilesChanged) {
+      this.drawSurface();
+      this.sortBuildings();
+      this.drawBuildings();
+    }
   }
 
   private drawGround(): void {
@@ -83,6 +92,40 @@ export class CityRenderer {
       g.moveTo(c.x, c.y + TILE_H / 2)
         .lineTo(next.x, next.y + TILE_H / 2)
         .stroke({ color: COLORS.roadMarking, width: 1.2, alpha: 0.5 });
+    }
+  }
+
+  private sortBuildings(): void {
+    const order: number[] = [];
+    this.city!.tiles.forEach((tile, i) => {
+      if (tile.kind === 'zone') order.push(i);
+    });
+    const depth = (i: number) => depthOf(i % WORLD_SIZE, Math.floor(i / WORLD_SIZE));
+    this.drawOrder = order.sort((a, b) => depth(a) - depth(b));
+  }
+
+  protected targetHeight(index: number): number {
+    const tile = this.city!.tiles[index];
+    if (tile.kind !== 'zone' || tile.density === 0) return 0;
+    return tile.density * HEIGHT_PER_DENSITY[tile.zone] + 4;
+  }
+
+  protected heightOf(index: number): number {
+    return this.targetHeight(index);
+  }
+
+  protected drawBuildings(): void {
+    const g = this.buildings.clear();
+    this.buildingInfo.clear();
+    for (const i of this.drawOrder) {
+      const tile = this.city!.tiles[i];
+      const height = this.heightOf(i);
+      if (tile.kind !== 'zone' || height < 0.5) continue;
+      const x = i % WORLD_SIZE;
+      const y = Math.floor(i / WORLD_SIZE);
+      const { x: sx, y: sy } = tileToScreen(x, y);
+      const density = Math.max(1, tile.density);
+      this.buildingInfo.set(i, drawBuilding(g, tile.zone, density, sx, sy, height, tileHash(x, y)));
     }
   }
 }
