@@ -38,5 +38,6 @@ export default defineConfig(({ mode }) => {
       },
     };
   }
-  return { plugins: [react()] };
+  // Relative base so the build works under any sub-path, like GitHub Pages' /<repo>/.
+  return { plugins: [react()], base: './' };
 });
