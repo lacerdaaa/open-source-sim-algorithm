@@ -1,4 +1,5 @@
 import { createRng } from './rng';
+import { cloneCity } from './state';
 import { abandonZones } from './systems/abandonment';
 import { updateApproval } from './systems/approval';
 import { collapseRuinedBuildings } from './systems/collapse';
@@ -21,7 +22,7 @@ export interface MonthResult {
 
 /** Runs one month without mutating the input state. */
 export function simulateMonth(input: CityState): MonthResult {
-  const state = structuredClone(input);
+  const state = cloneCity(input);
   if (state.gameOver) return { state, events: [] };
 
   const rng = createRng(state.rngState);
