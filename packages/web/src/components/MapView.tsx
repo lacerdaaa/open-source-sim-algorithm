@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 import { tileCenter } from '../iso/projection';
 import { centerOn } from '../render/camera';
 import { CityRenderer } from '../render/CityRenderer';
-import { COLORS } from '../render/palette';
+import { tilesForDrag } from '../game/tools';
+import { attachInput } from '../render/input';
+import { COLORS, TOOL_COLORS } from '../render/palette';
 import { useStore } from '../game/useGame';
 
 export function MapView() {
@@ -16,6 +18,7 @@ export function MapView() {
     const renderer = new CityRenderer();
     let disposed = false;
     let unsubscribe = () => {};
+    let detachInput = () => {};
 
     app
       .init({ resizeTo: element, background: COLORS.background, antialias: true, autoDensity: true, resolution: window.devicePixelRatio })
@@ -27,8 +30,35 @@ export function MapView() {
         const { entry } = store.getState().city;
         const focus = tileCenter(entry.x + 3, entry.y);
         const camera = centerOn(focus.x, focus.y, app.screen.width, app.screen.height, 1.2);
-        renderer.world.position.set(camera.x, camera.y);
-        renderer.world.scale.set(camera.zoom);
+        const applyCamera = (c: typeof camera) => {
+          renderer.world.position.set(c.x, c.y);
+          renderer.world.scale.set(c.zoom);
+        };
+        applyCamera(camera);
+
+        let hover: { x: number; y: number } | null = null;
+        let dragging: { x: number; y: number }[] = [];
+        const refreshPreview = () => {
+          const { tool } = store.getState();
+          renderer.setPreview(dragging, TOOL_COLORS[tool], hover, tool === 'land');
+        };
+        detachInput = attachInput(app.canvas, camera, {
+          camera: applyCamera,
+          leftPans: () => store.getState().tool === 'inspect',
+          hover: (tile) => {
+            hover = tile;
+            refreshPreview();
+          },
+          drag: (from, to) => {
+            dragging = tilesForDrag(store.getState().tool, from, to);
+            refreshPreview();
+          },
+          commit: (from, to) => {
+            store.useTool(tilesForDrag(store.getState().tool, from, to));
+            dragging = [];
+            refreshPreview();
+          },
+        });
 
         renderer.setCity(store.getState().city);
         unsubscribe = store.subscribe(() => renderer.setCity(store.getState().city));
@@ -37,6 +67,7 @@ export function MapView() {
     return () => {
       disposed = true;
       unsubscribe();
+      detachInput();
       if (app.renderer) app.destroy(true);
     };
   }, [store]);

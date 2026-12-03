@@ -27,3 +27,14 @@ export const ZONE_COLORS: Record<Zone, { top: number; left: number; right: numbe
 
 /** Building height in pixels per density level. */
 export const HEIGHT_PER_DENSITY: Record<Zone, number> = { R: 9, C: 15, I: 8 };
+
+/** Preview tint per tool. */
+export const TOOL_COLORS = {
+  inspect: 0xffffff,
+  road: 0x9aa0ab,
+  R: ZONE_COLORS.R.top,
+  C: ZONE_COLORS.C.top,
+  I: ZONE_COLORS.I.top,
+  bulldoze: 0xff6b6b,
+  land: 0xffd166,
+} as const;

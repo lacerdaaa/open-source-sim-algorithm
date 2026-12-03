@@ -1,7 +1,7 @@
-import { type CityState, isOwnedTile, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
+import { type CityState, CHUNK_SIZE, isOwnedTile, type Point, isUsableRoad, neighbors4, tileIndex, WORLD_SIZE } from '@city-sim/engine';
 import { Container, Graphics } from 'pixi.js';
 import { depthOf, TILE_H, tileToScreen } from '../iso/projection';
-import { fillDiamond } from './draw';
+import { fillDiamond, strokeDiamond } from './draw';
 import { type BuildingInfo, drawBuilding, tileHash } from './buildings';
 import { COLORS, HEIGHT_PER_DENSITY, ZONE_COLORS } from './palette';
 
@@ -11,13 +11,14 @@ export class CityRenderer {
   private readonly ground = new Graphics();
   private readonly surface = new Graphics();
   private readonly buildings = new Graphics();
+  private readonly preview = new Graphics();
   /** Building tiles sorted back to front. */
   private drawOrder: number[] = [];
   protected buildingInfo = new Map<number, BuildingInfo>();
   private city: CityState | null = null;
 
   constructor() {
-    this.world.addChild(this.ground, this.surface, this.buildings);
+    this.world.addChild(this.ground, this.surface, this.buildings, this.preview);
   }
 
   setCity(city: CityState): void {
@@ -127,5 +128,29 @@ export class CityRenderer {
       const density = Math.max(1, tile.density);
       this.buildingInfo.set(i, drawBuilding(g, tile.zone, density, sx, sy, height, tileHash(x, y)));
     }
+  }
+
+  /** Highlights the hovered tile and the tiles a drag would affect. */
+  setPreview(tiles: Point[], color: number, hover: Point | null, chunk = false): void {
+    const g = this.preview.clear();
+    for (const { x, y } of tiles) {
+      if (x < 0 || y < 0 || x >= WORLD_SIZE || y >= WORLD_SIZE) continue;
+      const { x: sx, y: sy } = tileToScreen(x, y);
+      fillDiamond(g, sx, sy, color, 0.45);
+    }
+    if (!hover) return;
+    if (chunk) {
+      const cx = Math.floor(hover.x / CHUNK_SIZE) * CHUNK_SIZE;
+      const cy = Math.floor(hover.y / CHUNK_SIZE) * CHUNK_SIZE;
+      for (let y = cy; y < cy + CHUNK_SIZE; y++) {
+        for (let x = cx; x < cx + CHUNK_SIZE; x++) {
+          const { x: sx, y: sy } = tileToScreen(x, y);
+          fillDiamond(g, sx, sy, color, 0.3);
+        }
+      }
+      return;
+    }
+    const { x: sx, y: sy } = tileToScreen(hover.x, hover.y);
+    strokeDiamond(g, sx, sy, COLORS.hover, 1.5, 0.9);
   }
 }
