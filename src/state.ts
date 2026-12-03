@@ -89,7 +89,8 @@ export function createCity(seed = 1): CityState {
 export function cloneCity(state: CityState): CityState {
   return {
     ...state,
-    tiles: state.tiles.map((tile) => ({ ...tile })),
+    // Empty tiles are never mutated in place (actions replace them), so they can be shared.
+    tiles: state.tiles.map((tile) => (tile.kind === 'empty' ? tile : { ...tile })),
     entry: { ...state.entry },
     roadAccess: state.roadAccess.slice(),
     pollution: state.pollution.slice(),
