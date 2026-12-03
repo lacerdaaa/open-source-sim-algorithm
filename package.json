@@ -1,5 +1,5 @@
 {
-  "name": "city-sim",
+  "name": "open-source-sim-algorithm",
   "version": "0.1.0",
   "description": "Turn-based city simulation engine",
   "scripts": {
@@ -15,5 +15,9 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
-  "type": "module"
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lacerdaaa/open-source-sim-algorithm.git"
+  }
 }
