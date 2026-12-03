@@ -25,3 +25,10 @@ describe('commercial desirability', () => {
     expect(desirability(cityWith(90), 0, 'C')).toBeGreaterThan(desirability(cityWith(20), 0, 'C'));
   });
 });
+
+describe('industrial desirability', () => {
+  it('prefers cheap land and ignores pollution', () => {
+    expect(desirability(cityWith(10), 0, 'I')).toBeGreaterThan(desirability(cityWith(90), 0, 'I'));
+    expect(desirability(cityWith(30, 100), 0, 'I')).toBe(desirability(cityWith(30), 0, 'I'));
+  });
+});
