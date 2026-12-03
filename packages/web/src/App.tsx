@@ -2,9 +2,11 @@ import { MapView } from './components/MapView';
 import type { GameStore } from './game/store';
 import { GameContext } from './game/useGame';
 import { DemandBars } from './ui/DemandBars';
+import { EventModal } from './ui/EventModal';
 import { OverlayPicker } from './ui/OverlayPicker';
 import { PolicyPanel } from './ui/PolicyPanel';
 import { TimeControls } from './ui/TimeControls';
+import { ToastView } from './ui/ToastView';
 import { Toolbar } from './ui/Toolbar';
 import { TopBar } from './ui/TopBar';
 
@@ -20,6 +22,8 @@ export function App({ store }: { store: GameStore }) {
         <DemandBars />
         <TimeControls />
       </div>
+      <ToastView />
+      <EventModal />
     </GameContext.Provider>
   );
 }
