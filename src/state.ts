@@ -65,6 +65,7 @@ export function createCity(seed = 1): CityState {
     tiles,
     entry,
     roadAccess: new Array<boolean>(tileCount).fill(false),
+    pollution: new Array<number>(tileCount).fill(0),
     ownedChunks,
     chunkPermits: 0,
     cash: STARTING_CASH,

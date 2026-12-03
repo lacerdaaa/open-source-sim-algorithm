@@ -46,6 +46,8 @@ export interface CityState {
   /** Highway tile connecting the city to the outside world. */
   entry: Point;
   roadAccess: boolean[];
+  /** Pollution per tile, from 0 to 100. */
+  pollution: number[];
   ownedChunks: boolean[];
   chunkPermits: number;
   cash: number;
