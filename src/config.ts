@@ -32,7 +32,7 @@ export const DECAY = { road: 2, building: 1.5 } as const;
 export const RECOVERY = { road: 4, building: 3 } as const;
 
 // Economy (money per month)
-export const STARTING_CASH = 10_000;
+export const STARTING_CASH = 5_000;
 export const TAX_BASE_PER_RESIDENT = 15;
 export const TAX_BASE_PER_JOB = 12;
 /** Residential tax base multiplier is this plus land value / 100. */
