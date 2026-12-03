@@ -66,9 +66,18 @@ if (result.ok) city = result.state;
 const { state, events, monthsSimulated } = advance(city, 12);
 ```
 
+## Balance tooling
+
+`src/balance/scenarios.ts` builds reference cities (`starterTown`, `plannedTown`,
+`sprawl`, `taxHike`, `isolatedTown`) and `src/balance/timeline.ts` plays them
+month by month recording metrics. `tests/balance.test.ts` locks in the intended
+outcomes (sprawl goes broke, max taxes cost the mandate, layout matters...),
+so a tuning change that breaks the game fails the build.
+
 ## Scripts
 
 ```sh
 npm test
 npm run typecheck
+npm run balance [months]   # prints a checkpoint table for every scenario
 ```
