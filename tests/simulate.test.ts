@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { simulateMonth } from '../src/simulate';
 import { createCity } from '../src/state';
-import { ORIGIN, road, setTile, zone } from './helpers';
+import { ENTRY, mainStreet, setTile, zone } from './helpers';
 
 function smallCity(seed = 1) {
   const city = createCity(seed);
+  mainStreet(city);
   for (let i = 0; i < 8; i++) {
-    setTile(city, ORIGIN + i, ORIGIN + 1, road());
-    setTile(city, ORIGIN + i, ORIGIN, zone('R'));
-    setTile(city, ORIGIN + i, ORIGIN + 2, zone('I'));
+    setTile(city, ENTRY.x + i, ENTRY.y - 1, zone('R'));
+    setTile(city, ENTRY.x + i, ENTRY.y + 1, zone('I'));
   }
   return city;
 }
