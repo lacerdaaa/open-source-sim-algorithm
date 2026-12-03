@@ -1,0 +1,14 @@
+{
+  "name": "@city-sim/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic turn-based city simulation engine",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "balance": "tsx scripts/balance-report.ts"
+  },
+  "license": "MIT"
+}

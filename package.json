@@ -1,23 +1,26 @@
 {
   "name": "open-source-sim-algorithm",
   "version": "0.1.0",
-  "description": "Turn-based city simulation engine",
+  "private": true,
+  "description": "Deterministic city simulation engine and isometric web client",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "balance": "tsx scripts/balance-report.ts"
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "balance": "npm run balance -w @city-sim/engine"
   },
   "author": "lacerdaaa",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lacerdaaa/open-source-sim-algorithm.git"
+  },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  },
-  "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/lacerdaaa/open-source-sim-algorithm.git"
   }
 }
