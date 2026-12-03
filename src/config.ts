@@ -71,3 +71,12 @@ export const LAND_VALUE_PER_HOME_DENSITY = 3;
 export const LAND_VALUE_HOME_RADIUS = 3;
 export const LAND_VALUE_HOME_CAP = 15;
 export const LAND_VALUE_POLLUTION_WEIGHT = 0.8;
+
+// Desirability (0 to 1)
+export const MIN_DESIRABILITY_TO_GROW = 0.25;
+export const ABANDON_DESIRABILITY = 0.15;
+export const RESIDENTIAL_POLLUTION_PENALTY = 0.5;
+export const COMMERCE_BASE_DESIRABILITY = 0.3;
+export const INDUSTRY_LAND_VALUE_AVERSION = 0.5;
+/** Land value needed to reach density 2 and 3 for homes and commerce. */
+export const DENSITY_LAND_VALUE_STEPS = [35, 60] as const;
