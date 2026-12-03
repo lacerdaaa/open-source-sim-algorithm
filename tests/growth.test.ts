@@ -73,6 +73,13 @@ describe('growZones', () => {
     expect(densityAt(city)).toBe(0);
   });
 
+  it('stops at the density allowed by land value', () => {
+    const city = cityWithZone(1);
+    city.landValue.fill(30);
+    growZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(1);
+  });
+
   it('depends on chance', () => {
     const city = cityWithZone();
     growZones(city, fixedRng(0.99));
