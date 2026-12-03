@@ -50,10 +50,10 @@ export function drawBuilding(
     windowBands(g, top, height);
     return {};
   }
-  const cx = sx + TILE_W * 0.14;
-  const cy = sy - TILE_H * 0.02;
-  const chimneyHeight = height + 12 + seed * 6;
-  const chimneyTop = prism(g, cx, cy, 0.16, chimneyHeight, CHIMNEY);
+  const cx = sx + TILE_W * 0.16;
+  const cy = sy + TILE_H * 0.02;
+  const chimneyHeight = height + 16 + seed * 8;
+  const chimneyTop = prism(g, cx, cy, 0.24, chimneyHeight, CHIMNEY);
   prism(g, sx, sy, 0.84, height, colors);
   const [t, , b] = chimneyTop;
   return { chimney: { x: (t[0] + b[0]) / 2, y: (t[1] + b[1]) / 2 } };
