@@ -1,6 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { viteSingleFile } from 'vite-plugin-singlefile';
 
-export default defineConfig({
-  plugins: [react()],
-});
+// `vite build --mode single` inlines everything into one index.html for easy sharing.
+export default defineConfig(({ mode }) => ({
+  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react()],
+  build: mode === 'single' ? { outDir: 'dist-single' } : {},
+}));
