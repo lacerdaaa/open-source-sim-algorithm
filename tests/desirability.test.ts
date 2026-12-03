@@ -18,3 +18,10 @@ describe('residential desirability', () => {
     expect(desirability(cityWith(50, 60), 0, 'R')).toBeLessThan(desirability(cityWith(50), 0, 'R'));
   });
 });
+
+describe('commercial desirability', () => {
+  it('has a floor and grows with land value', () => {
+    expect(desirability(cityWith(0), 0, 'C')).toBeGreaterThan(0);
+    expect(desirability(cityWith(90), 0, 'C')).toBeGreaterThan(desirability(cityWith(20), 0, 'C'));
+  });
+});
