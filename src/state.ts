@@ -1,0 +1,71 @@
+import {
+  CHUNK_SIZE,
+  CHUNKS_PER_SIDE,
+  NEUTRAL_TAX,
+  STARTING_APPROVAL,
+  STARTING_CASH,
+  WORLD_SIZE,
+} from './config';
+import type { CityState, Tile } from './types';
+
+export const tileIndex = (x: number, y: number): number => y * WORLD_SIZE + x;
+
+export const inBounds = (x: number, y: number): boolean =>
+  x >= 0 && y >= 0 && x < WORLD_SIZE && y < WORLD_SIZE;
+
+export const chunkIndex = (cx: number, cy: number): number => cy * CHUNKS_PER_SIDE + cx;
+
+export const chunkOfTile = (x: number, y: number): number =>
+  chunkIndex(Math.floor(x / CHUNK_SIZE), Math.floor(y / CHUNK_SIZE));
+
+export const isOwnedTile = (state: CityState, x: number, y: number): boolean =>
+  inBounds(x, y) && state.ownedChunks[chunkOfTile(x, y)];
+
+export function neighbors4(x: number, y: number): [number, number][] {
+  const candidates: [number, number][] = [
+    [x + 1, y],
+    [x - 1, y],
+    [x, y + 1],
+    [x, y - 1],
+  ];
+  return candidates.filter(([nx, ny]) => inBounds(nx, ny));
+}
+
+export function forEachTile(
+  state: CityState,
+  fn: (tile: Tile, x: number, y: number, index: number) => void,
+): void {
+  for (let y = 0; y < WORLD_SIZE; y++) {
+    for (let x = 0; x < WORLD_SIZE; x++) {
+      const i = tileIndex(x, y);
+      fn(state.tiles[i], x, y, i);
+    }
+  }
+}
+
+export function createCity(seed = 1): CityState {
+  const tileCount = WORLD_SIZE * WORLD_SIZE;
+  const ownedChunks = new Array<boolean>(CHUNKS_PER_SIDE * CHUNKS_PER_SIDE).fill(false);
+  const center = Math.floor(CHUNKS_PER_SIDE / 2);
+  ownedChunks[chunkIndex(center, center)] = true;
+
+  return {
+    month: 0,
+    tiles: Array.from({ length: tileCount }, (): Tile => ({ kind: 'empty' })),
+    roadAccess: new Array<boolean>(tileCount).fill(false),
+    ownedChunks,
+    chunkPermits: 0,
+    cash: STARTING_CASH,
+    debt: 0,
+    taxes: { R: NEUTRAL_TAX, C: NEUTRAL_TAX, I: NEUTRAL_TAX },
+    budget: { roads: 1, buildings: 1 },
+    demand: { R: 0, C: 0, I: 0 },
+    approval: STARTING_APPROVAL,
+    stats: { population: 0, jobsC: 0, jobsI: 0, income: 0, expenses: 0 },
+    monthsOverDebtLimit: 0,
+    monthsLowApproval: 0,
+    goalsReached: [],
+    rngState: seed,
+    gameOver: false,
+  };
+}
