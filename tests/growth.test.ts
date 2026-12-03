@@ -65,6 +65,14 @@ describe('growZones', () => {
     expect(densityAt(poor)).toBe(0);
   });
 
+  it('does not grow on undesirable land', () => {
+    const city = cityWithZone();
+    city.pollution.fill(100);
+    city.landValue.fill(20);
+    growZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(0);
+  });
+
   it('depends on chance', () => {
     const city = cityWithZone();
     growZones(city, fixedRng(0.99));
