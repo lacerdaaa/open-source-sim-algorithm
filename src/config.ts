@@ -61,3 +61,6 @@ export const CHUNK_BASE_COST = 2_000;
 // Pollution
 export const POLLUTION_PER_INDUSTRY_DENSITY = 10;
 export const POLLUTION_RADIUS = 3;
+
+// Land value (0 to 100)
+export const LAND_VALUE_BASE = 30;
