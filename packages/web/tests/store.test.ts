@@ -32,4 +32,11 @@ describe('GameStore', () => {
     store.setTaxes({ R: 0.1 });
     expect(store.getState().city.taxes.R).toBe(0.1);
   });
+
+  it('requests camera centering on demand and on a new game', () => {
+    const store = new GameStore(1);
+    store.centerCamera();
+    store.newGame(2);
+    expect(store.getState().centerRequest).toBe(2);
+  });
 });

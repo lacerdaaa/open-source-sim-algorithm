@@ -25,6 +25,8 @@ export interface GameState {
   /** Events from the last advance, shown to the player until dismissed. */
   events: SimEvent[];
   toast: Toast | null;
+  /** Bumped whenever the camera should jump back to the city. */
+  centerRequest: number;
 }
 
 type Listener = () => void;
@@ -46,7 +48,7 @@ export class GameStore {
   private toastId = 0;
 
   constructor(seed = Date.now() % 100_000) {
-    this.state = { city: createCity(seed), tool: 'road', overlay: 'none', events: [], toast: null };
+    this.state = { city: createCity(seed), tool: 'road', overlay: 'none', events: [], toast: null, centerRequest: 0 };
   }
 
   getState = (): GameState => this.state;
@@ -95,11 +97,15 @@ export class GameStore {
     if (result.ok) this.set({ city: result.state });
   }
 
+  centerCamera(): void {
+    this.set({ centerRequest: this.state.centerRequest + 1 });
+  }
+
   dismissEvents(): void {
     this.set({ events: [] });
   }
 
   newGame(seed = Date.now() % 100_000): void {
-    this.set({ city: createCity(seed), events: [], toast: null });
+    this.set({ city: createCity(seed), events: [], toast: null, centerRequest: this.state.centerRequest + 1 });
   }
 }
