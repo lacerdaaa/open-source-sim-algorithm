@@ -1,4 +1,5 @@
 import { debtLimit, LOW_APPROVAL } from '@city-sim/engine';
+import { useEffect, useState } from 'react';
 import { useGame, useStore } from '../game/useGame';
 import { formatDate, formatMoney, formatSigned } from './format';
 
@@ -37,10 +38,29 @@ export function TopBar() {
         <span className={`stat-value ${approvalClass}`}>{Math.round(city.approval)}%</span>
       </div>
       <div className="stat" style={{ justifyContent: 'center' }}>
-        <button className="btn" onClick={() => confirm('Start a new city? This one will be lost.') && store.newGame()}>
-          New city
-        </button>
+        <NewCityButton onConfirm={() => store.newGame()} />
       </div>
     </div>
+  );
+}
+
+/** Two-step button: the first click asks, the second (within 3 s) confirms. */
+function NewCityButton({ onConfirm }: { onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    const timer = setTimeout(() => setAsking(false), 3000);
+    return () => clearTimeout(timer);
+  }, [asking]);
+  return (
+    <button
+      className={`btn ${asking ? 'primary' : ''}`}
+      onClick={() => {
+        if (asking) onConfirm();
+        setAsking(!asking);
+      }}
+    >
+      {asking ? 'Sure? Click again' : 'New city'}
+    </button>
   );
 }
