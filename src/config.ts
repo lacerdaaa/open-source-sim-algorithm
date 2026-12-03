@@ -70,3 +70,4 @@ export const LAND_VALUE_COMMERCE_CAP = 30;
 export const LAND_VALUE_PER_HOME_DENSITY = 3;
 export const LAND_VALUE_HOME_RADIUS = 3;
 export const LAND_VALUE_HOME_CAP = 15;
+export const LAND_VALUE_POLLUTION_WEIGHT = 0.8;
