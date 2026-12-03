@@ -35,6 +35,8 @@ export const RECOVERY = { road: 4, building: 3 } as const;
 export const STARTING_CASH = 10_000;
 export const TAX_BASE_PER_RESIDENT = 30;
 export const TAX_BASE_PER_JOB = 30;
+/** Residential tax base multiplier is this plus land value / 100. */
+export const RESIDENTIAL_TAX_LAND_VALUE_FLOOR = 0.5;
 export const UPKEEP = { road: 2, building: 1 } as const;
 export const LOAN_INTEREST = 0.01;
 export const SURPLUS_REPAYMENT_SHARE = 0.5;

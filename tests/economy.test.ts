@@ -11,7 +11,20 @@ describe('monthlyIncome', () => {
     setTile(city, ORIGIN, ORIGIN, zone('R', 1));
     computeStats(city);
     city.taxes.R = 0.1;
+    city.landValue.fill(50);
     expect(monthlyIncome(city)).toBeCloseTo(10 * TAX_BASE_PER_RESIDENT * 0.1);
+  });
+
+  it('collects more from residents on valuable land', () => {
+    const cheap = createCity();
+    const rich = createCity();
+    for (const city of [cheap, rich]) {
+      setTile(city, ORIGIN, ORIGIN, zone('R', 1));
+      computeStats(city);
+    }
+    cheap.landValue.fill(10);
+    rich.landValue.fill(90);
+    expect(monthlyIncome(rich)).toBeGreaterThan(monthlyIncome(cheap));
   });
 });
 

@@ -2,6 +2,8 @@ import {
   DEBT_LIMIT_BASE,
   DEBT_LIMIT_PER_RESIDENT,
   LOAN_INTEREST,
+  RESIDENTIAL_TAX_LAND_VALUE_FLOOR,
+  RESIDENTS_PER_DENSITY,
   SURPLUS_REPAYMENT_SHARE,
   TAX_BASE_PER_JOB,
   TAX_BASE_PER_RESIDENT,
@@ -10,10 +12,21 @@ import {
 import { isEntryIndex } from '../state';
 import type { CityState } from '../types';
 
+/** Residents on valuable land earn (and pay) more. */
+function residentialTaxBase(state: CityState): number {
+  let base = 0;
+  state.tiles.forEach((tile, i) => {
+    if (tile.kind !== 'zone' || tile.zone !== 'R' || tile.density === 0) return;
+    const wealth = RESIDENTIAL_TAX_LAND_VALUE_FLOOR + state.landValue[i] / 100;
+    base += tile.density * RESIDENTS_PER_DENSITY * TAX_BASE_PER_RESIDENT * wealth;
+  });
+  return base;
+}
+
 export function monthlyIncome(state: CityState): number {
-  const { population, jobsC, jobsI } = state.stats;
+  const { jobsC, jobsI } = state.stats;
   return (
-    population * TAX_BASE_PER_RESIDENT * state.taxes.R +
+    residentialTaxBase(state) * state.taxes.R +
     jobsC * TAX_BASE_PER_JOB * state.taxes.C +
     jobsI * TAX_BASE_PER_JOB * state.taxes.I
   );
