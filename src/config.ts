@@ -2,6 +2,8 @@
 export const CHUNK_SIZE = 8;
 export const CHUNKS_PER_SIDE = 8;
 export const WORLD_SIZE = CHUNK_SIZE * CHUNKS_PER_SIDE;
+/** Highway entry position inside the starting chunk (west edge, middle). */
+export const ENTRY_OFFSET = { x: 0, y: 4 } as const;
 
 // Zones
 export const MAX_DENSITY = 3;
