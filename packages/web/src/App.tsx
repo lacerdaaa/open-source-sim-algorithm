@@ -2,6 +2,7 @@ import { MapView } from './components/MapView';
 import type { GameStore } from './game/store';
 import { GameContext } from './game/useGame';
 import { DemandBars } from './ui/DemandBars';
+import { PolicyPanel } from './ui/PolicyPanel';
 import { TimeControls } from './ui/TimeControls';
 import { Toolbar } from './ui/Toolbar';
 import { TopBar } from './ui/TopBar';
@@ -12,6 +13,7 @@ export function App({ store }: { store: GameStore }) {
       <MapView />
       <TopBar />
       <Toolbar />
+      <PolicyPanel />
       <div className="hud-bottom">
         <DemandBars />
         <TimeControls />

@@ -216,3 +216,68 @@ body,
   border-radius: 2px;
   transition: all 0.4s ease;
 }
+
+.side {
+  position: absolute;
+  right: 12px;
+  top: 96px;
+  width: 248px;
+  padding: 12px 14px;
+  user-select: none;
+}
+
+.side h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9a978f;
+}
+
+.side section + section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 74px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.slider input {
+  width: 100%;
+  accent-color: #6aaef0;
+}
+
+.slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress > div {
+  height: 100%;
+  background: #8fd16a;
+  transition: width 0.4s ease;
+}
