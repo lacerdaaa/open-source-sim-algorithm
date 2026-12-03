@@ -1,5 +1,7 @@
 import {
   COMMERCE_BASE_DESIRABILITY,
+  DENSITY_LAND_VALUE_STEPS,
+  MAX_DENSITY,
   INDUSTRY_LAND_VALUE_AVERSION,
   RESIDENTIAL_POLLUTION_PENALTY,
 } from '../config';
@@ -17,4 +19,10 @@ export function desirability(state: CityState, index: number, zone: Zone): numbe
     case 'I':
       return 1 - landValue * INDUSTRY_LAND_VALUE_AVERSION;
   }
+}
+
+/** Homes and commerce need higher land value to densify; industry does not. */
+export function maxDensityFor(zone: Zone, landValue: number): number {
+  if (zone === 'I') return MAX_DENSITY;
+  return 1 + DENSITY_LAND_VALUE_STEPS.filter((step) => landValue >= step).length;
 }
