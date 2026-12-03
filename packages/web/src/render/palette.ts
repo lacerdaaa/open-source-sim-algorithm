@@ -20,9 +20,9 @@ export const COLORS = {
 
 /** Top, left and right face colors per sector, plus the painted-but-empty lot color. */
 export const ZONE_COLORS: Record<Zone, { top: number; left: number; right: number; lot: number }> = {
-  R: { top: 0xa6d672, left: 0x6fa34a, right: 0x4f7d33, lot: 0x9ccf6e },
-  C: { top: 0x8cc2f0, left: 0x4b8fd1, right: 0x2f6aa3, lot: 0x86b8e8 },
-  I: { top: 0xf2b45a, left: 0xc98a2c, right: 0x93621a, lot: 0xe0b46e },
+  R: { top: 0xa6d672, left: 0x6fa34a, right: 0x4f7d33, lot: 0xcfe3a8 },
+  C: { top: 0x8cc2f0, left: 0x4b8fd1, right: 0x2f6aa3, lot: 0xb3d4f2 },
+  I: { top: 0xf2b45a, left: 0xc98a2c, right: 0x93621a, lot: 0xeccb93 },
 };
 
 /** Building height in pixels per density level. */

@@ -2,7 +2,7 @@ import { type CityState, CHUNK_SIZE, CHUNKS_PER_SIDE, chunkIndex, isOwnedTile, t
 import { Container, Graphics } from 'pixi.js';
 import { depthOf, TILE_H, tileToScreen } from '../iso/projection';
 import type { Overlay } from '../game/store';
-import { fillDiamond, strokeDiamond } from './draw';
+import { diamond, fillDiamond, strokeDiamond } from './draw';
 import { overlayCell } from './overlays';
 import { type BuildingInfo, drawBuilding, tileHash } from './buildings';
 import { COLORS, HEIGHT_PER_DENSITY, ZONE_COLORS } from './palette';
@@ -70,7 +70,9 @@ export class CityRenderer {
       const y = Math.floor(i / WORLD_SIZE);
       const { x: sx, y: sy } = tileToScreen(x, y);
       if (tile.kind === 'zone') {
-        fillDiamond(g, sx, sy, ZONE_COLORS[tile.zone].lot, 1, 0.92);
+        const colors = ZONE_COLORS[tile.zone];
+        fillDiamond(g, sx, sy, colors.lot, 1, 0.9);
+        g.poly(diamond(sx, sy, 0.9).flat()).stroke({ color: colors.left, width: 1, alpha: 0.7 });
         return;
       }
       const usable = isUsableRoad(tile);
