@@ -1,0 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1b1d23;
+  color: #ece9e2;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
