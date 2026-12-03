@@ -36,6 +36,22 @@ Turn-based city simulation engine. Pure TypeScript, no UI, deterministic (seeded
 
 All tuning values live in `src/config.ts`.
 
+## Economy
+
+Balanced with the faucet/sink approach: money in must not outpace money out,
+or cash piles up and prices stop meaning anything.
+
+| Faucets (money in) | Sinks (money out) |
+| --- | --- |
+| Residential tax (scaled by land value) | Road and building upkeep |
+| Commercial and industrial tax per job | Administration cost, superlinear in population |
+| | Construction and bulldozing |
+| | Land chunks (cost doubles each purchase) |
+| | Loan interest |
+
+The pacing metric is **months to afford the next chunk** at the current net
+income, kept between 8 and 24 for a healthy town.
+
 ## Usage
 
 ```ts
