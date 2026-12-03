@@ -43,4 +43,13 @@ describe('balance: failure modes', () => {
     expect(end.gameOver).toBe(true);
     expect(end.events).toContainEqual(expect.objectContaining({ type: 'gameOver', reason: 'debt' }));
   });
+
+  it('maximum taxes cost the mandate within two years', () => {
+    const timeline = runTimeline(SCENARIOS.taxHike(1), 24);
+    const end = timeline.at(-1)!;
+    expect(end.gameOver).toBe(true);
+    expect(end.events).toContainEqual(
+      expect.objectContaining({ type: 'gameOver', reason: 'approval' }),
+    );
+  });
 });
