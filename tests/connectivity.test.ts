@@ -15,6 +15,14 @@ describe('updateRoadAccess', () => {
     expect(city.roadAccess[tileIndex(x, y)]).toBe(true);
   });
 
+  it('ignores roads that do not lead to the entry', () => {
+    const city = createCity();
+    setTile(city, x, y, zone('R'));
+    setTile(city, x + 1, y, road());
+    updateRoadAccess(city);
+    expect(city.roadAccess[tileIndex(x, y)]).toBe(false);
+  });
+
   it('ignores diagonal roads', () => {
     const city = createCity();
     mainStreet(city);

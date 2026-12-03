@@ -25,11 +25,11 @@ export function reachableRoads(state: CityState): boolean[] {
   return reached;
 }
 
-/** A zone has road access when an orthogonal neighbor is a usable road. */
+/** A zone has road access when it touches a road connected to the highway entry. */
 export function updateRoadAccess(state: CityState): void {
+  const reached = reachableRoads(state);
   forEachTile(state, (tile, x, y, i) => {
     state.roadAccess[i] =
-      tile.kind === 'zone' &&
-      neighbors4(x, y).some(([nx, ny]) => isUsableRoad(state.tiles[tileIndex(nx, ny)]));
+      tile.kind === 'zone' && neighbors4(x, y).some(([nx, ny]) => reached[tileIndex(nx, ny)]);
   });
 }
