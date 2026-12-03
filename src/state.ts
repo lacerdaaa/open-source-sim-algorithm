@@ -84,3 +84,21 @@ export function createCity(seed = 1): CityState {
     gameOver: false,
   };
 }
+
+/** Deep copy of a city, much faster than structuredClone for the tile array. */
+export function cloneCity(state: CityState): CityState {
+  return {
+    ...state,
+    tiles: state.tiles.map((tile) => ({ ...tile })),
+    entry: { ...state.entry },
+    roadAccess: state.roadAccess.slice(),
+    pollution: state.pollution.slice(),
+    landValue: state.landValue.slice(),
+    ownedChunks: state.ownedChunks.slice(),
+    taxes: { ...state.taxes },
+    budget: { ...state.budget },
+    demand: { ...state.demand },
+    stats: { ...state.stats },
+    goalsReached: state.goalsReached.slice(),
+  };
+}

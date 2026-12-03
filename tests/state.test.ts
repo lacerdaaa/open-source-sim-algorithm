@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHUNK_SIZE, STARTING_CASH, WORLD_SIZE } from '../src/config';
 import {
   chunkOfTile,
+  cloneCity,
   createCity,
   isEntryIndex,
   isOwnedTile,
@@ -52,3 +53,24 @@ describe('grid helpers', () => {
     expect(neighbors4(5, 5)).toHaveLength(4);
   });
 });
+
+describe('cloneCity', () => {
+  it('produces an equal but fully independent copy', () => {
+    const city = createCity();
+    city.tiles[0] = { kind: 'zone', zone: 'R', density: 1, condition: 80 };
+    const copy = cloneCity(city);
+    expect(copy).toEqual(structuredClone(city));
+    (copy.tiles[0] as { density: number }).density = 3;
+    copy.pollution[0] = 99;
+    copy.taxes.R = 0.2;
+    copy.goalsReached.push('x');
+    copy.entry.x = -1;
+    expect(city).toEqual(createCityWithZone());
+  });
+});
+
+function createCityWithZone() {
+  const city = createCity();
+  city.tiles[0] = { kind: 'zone', zone: 'R', density: 1, condition: 80 };
+  return city;
+}
