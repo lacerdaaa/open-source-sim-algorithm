@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CHUNK_SIZE, STARTING_CASH, WORLD_SIZE } from '../src/config';
-import { chunkOfTile, createCity, isOwnedTile, neighbors4 } from '../src/state';
+import {
+  chunkOfTile,
+  createCity,
+  isEntryIndex,
+  isOwnedTile,
+  neighbors4,
+  tileIndex,
+} from '../src/state';
 import { ORIGIN } from './helpers';
 
 describe('createCity', () => {
@@ -31,6 +38,12 @@ describe('grid helpers', () => {
   it('maps tiles to their chunk', () => {
     expect(chunkOfTile(0, 0)).toBe(0);
     expect(chunkOfTile(CHUNK_SIZE, 0)).toBe(1);
+  });
+
+  it('identifies the entry tile index', () => {
+    const city = createCity();
+    expect(isEntryIndex(city, tileIndex(city.entry.x, city.entry.y))).toBe(true);
+    expect(isEntryIndex(city, tileIndex(city.entry.x + 1, city.entry.y))).toBe(false);
   });
 
   it('returns only in-bounds orthogonal neighbors', () => {

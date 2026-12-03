@@ -22,6 +22,9 @@ export const chunkOfTile = (x: number, y: number): number =>
 export const isOwnedTile = (state: CityState, x: number, y: number): boolean =>
   inBounds(x, y) && state.ownedChunks[chunkOfTile(x, y)];
 
+export const isEntryIndex = (state: CityState, index: number): boolean =>
+  index === tileIndex(state.entry.x, state.entry.y);
+
 export function neighbors4(x: number, y: number): [number, number][] {
   const candidates: [number, number][] = [
     [x + 1, y],
