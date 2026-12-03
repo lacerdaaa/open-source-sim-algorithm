@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import type { Overlay } from '../game/store';
 import { useGame, useStore } from '../game/useGame';
 
@@ -14,19 +13,8 @@ export function OverlayPicker() {
   const overlay = useGame((s) => s.overlay);
   const active = OPTIONS.find((o) => o.value === overlay)!;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
-      if (e.key === 'h' || e.key === 'H') store.centerCamera();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [store]);
   return (
     <div className="overlays panel">
-      <button className="btn" onClick={() => store.centerCamera()} title="H">
-        Center city
-      </button>
       {OPTIONS.map((o) => (
         <button key={o.value} className={`btn ${overlay === o.value ? 'active' : ''}`} onClick={() => store.setOverlay(o.value)}>
           {o.label}
