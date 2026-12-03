@@ -54,6 +54,16 @@ describe('abandonZones', () => {
     expect(densityAt(city)).toBe(1);
   });
 
+  it('downgrades zones denser than their land value allows', () => {
+    const city = setup();
+    city.landValue.fill(40);
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(2);
+    city.landValue.fill(30);
+    abandonZones(city, fixedRng(0));
+    expect(densityAt(city)).toBe(1);
+  });
+
   it('abandons buildings in poor condition', () => {
     const city = setup({ condition: 10 });
     abandonZones(city, fixedRng(0));
