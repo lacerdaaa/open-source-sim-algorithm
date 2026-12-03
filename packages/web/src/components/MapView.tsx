@@ -1,7 +1,7 @@
 import { Application } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import { tileCenter } from '../iso/projection';
-import { centerOn } from '../render/camera';
+import { centerOn, keepCenterOnResize } from '../render/camera';
 import { CityRenderer } from '../render/CityRenderer';
 import { tilesForDrag } from '../game/tools';
 import { attachInput } from '../render/input';
@@ -61,6 +61,13 @@ export function MapView() {
         });
 
         detachInput = input.detach;
+
+        // The host frame may still be laying out at startup: follow its size changes.
+        let size = { w: app.screen.width, h: app.screen.height };
+        app.renderer.on('resize', (w: number, h: number) => {
+          input.setCamera(keepCenterOnResize(input.getCamera(), size.w, size.h, w, h));
+          size = { w, h };
+        });
 
         app.ticker.add((ticker) => renderer.tick(ticker.deltaMS / 1000));
 

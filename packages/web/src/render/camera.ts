@@ -30,3 +30,8 @@ export function pan(camera: Camera, dx: number, dy: number): Camera {
 export function centerOn(wx: number, wy: number, width: number, height: number, zoom = 1): Camera {
   return { zoom, x: width / 2 - wx * zoom, y: height / 2 - wy * zoom };
 }
+
+/** Keeps the world point at the viewport center fixed when the viewport resizes. */
+export function keepCenterOnResize(camera: Camera, oldW: number, oldH: number, newW: number, newH: number): Camera {
+  return { ...camera, x: camera.x + (newW - oldW) / 2, y: camera.y + (newH - oldH) / 2 };
+}

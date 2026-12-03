@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centerOn, MAX_ZOOM, pan, screenToWorld, zoomAt } from '../src/render/camera';
+import { centerOn, keepCenterOnResize, MAX_ZOOM, pan, screenToWorld, zoomAt } from '../src/render/camera';
 
 describe('camera', () => {
   it('converts screen to world', () => {
@@ -21,5 +21,13 @@ describe('camera', () => {
   it('pans and centers', () => {
     expect(pan({ x: 0, y: 0, zoom: 1 }, 5, -5)).toEqual({ x: 5, y: -5, zoom: 1 });
     expect(centerOn(10, 20, 200, 100)).toEqual({ x: 90, y: 30, zoom: 1 });
+  });
+
+  it('keeps the centered world point centered after a resize', () => {
+    const cam = centerOn(100, 50, 300, 150, 1.2);
+    const resized = keepCenterOnResize(cam, 300, 150, 1280, 800);
+    const center = screenToWorld(resized, 640, 400);
+    expect(center.x).toBeCloseTo(100);
+    expect(center.y).toBeCloseTo(50);
   });
 });
