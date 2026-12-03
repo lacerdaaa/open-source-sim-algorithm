@@ -40,7 +40,7 @@ export function Toolbar() {
   const meta = (tool: Tool): string => {
     switch (tool) {
       case 'inspect':
-        return 'Drag to move the map';
+        return 'Drag to move';
       case 'road':
         return `${formatMoney(COST.road)} per tile`;
       case 'R':
