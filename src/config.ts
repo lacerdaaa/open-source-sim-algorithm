@@ -49,7 +49,7 @@ export const DEBT_LIMIT_PER_RESIDENT = 20;
 // Approval
 export const STARTING_APPROVAL = 60;
 export const BASE_APPROVAL = 60;
-export const APPROVAL_PER_TAX_POINT = 4;
+export const APPROVAL_PER_TAX_POINT = 5;
 export const APPROVAL_PER_CONDITION_POINT = 0.5;
 /** Infrastructure condition residents consider normal; below it approval drops. */
 export const APPROVAL_NEUTRAL_CONDITION = 75;
